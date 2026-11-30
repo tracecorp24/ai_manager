@@ -490,6 +490,24 @@ def save_crawled_record(c: Dict[str, Any], country: str, industry: str, job_id: 
             db.commit()
 
 
+def _effective_sources(job_id: str, sources: List[str]) -> List[str]:
+    """LOOP22-43: radar AÇIKKEN tüm görevlerde web zenginleştirme ATLANIR
+    (ekonomik mod). web_crawl hem anahtar ('web_crawl') hem de insan-okur
+    etiket ('Web Siteleri', 'Web Crawl') olarak kayıtlarda geçebilir —
+    worker'ın zenginleştirme koşulu 'Web' alt-dizesiyle eşleşir; bu yüzden
+    Web-etiketli GİRDİLER de süzülür. Sentetik domain gerçek DNS'te olmadığı
+    için her kayıt 3'lü DNS-fail retry demekti (canlı ölçümde kanıtlandı).
+    Radar kapatınca tam zenginleştirme geri gelir. Filtre her şeyi silerse
+    orijinal liste korunur (boş kaynak akışı bozar)."""
+    if is_radar_enabled():
+        stripped = [
+            s for s in sources
+            if s != "web_crawl" and not s.strip().lower().startswith("web")
+        ]
+        return stripped or sources
+    return sources
+
+
 def _country_worker_loop(country: str, delay_sec: float, worker_id: int):
     print(f"[PARALLEL WORKER {worker_id}] 🚀 {country} hattı devrede.")
     w_info = ACTIVE_WORKERS_STATE[country]
@@ -509,6 +527,16 @@ def _country_worker_loop(country: str, delay_sec: float, worker_id: int):
                     job = None
 
         if not job:
+            if is_radar_enabled():
+                # LOOP22-43 (kaynak verimliliği): radar açıkken thread PARK
+                # edilir — kuyruk dolumunu bekler, ölmez. Thread churn'ü
+                # sıfırlanır; watchdog'un her seferinde yeniden spawn
+                # maliyeti ortadan kalkar.
+                w_info["status"] = "idle"
+                w_info["progress_pct"] = 100
+                w_info["message"] = "RADAR beklemede — kuyruk dolumu bekleniyor..."
+                time.sleep(RADAR_IDLE_POLL_SEC)
+                continue
             w_info["status"] = "completed"
             w_info["progress_pct"] = 100
             w_info["message"] = f"{country} kuyruğu tamamlandı."
@@ -519,7 +547,7 @@ def _country_worker_loop(country: str, delay_sec: float, worker_id: int):
         city = job.get("city", "Genel")
         industry = job["industry"]
         target_limit = job.get("target_count", 100)
-        sources = json.loads(job.get("sources_json") or "[]")
+        sources = _effective_sources(job["id"], json.loads(job.get("sources_json") or "[]"))
 
         w_info["status"] = "crawling"
         w_info["city"] = city
@@ -609,16 +637,7 @@ def start_parallel_crawler(countries: Optional[List[str]] = None, delay_sec: flo
 
     _parallel_threads = {}
     for idx, c_name in enumerate(target_countries, 1):
-        ACTIVE_WORKERS_STATE[c_name]["status"] = "crawling"
-        ACTIVE_WORKERS_STATE[c_name]["message"] = "Kuyruktan görev bekleniyor..."
-        t = threading.Thread(
-            target=_country_worker_loop,
-            args=(c_name, delay_sec, idx),
-            name=f"Worker-{c_name}",
-            daemon=True
-        )
-        _parallel_threads[c_name] = t
-        t.start()
+        _spawn_country_worker(c_name, delay_sec)
 
     return {
         "ok": True,
@@ -687,6 +706,10 @@ def stop_crawl_job():
 RADAR_SETTING_KEY = "radar_mode"
 RADAR_CHECK_INTERVAL_SEC = 30
 RADAR_WAVE_TARGET = 25
+# LOOP22-43 (kaynak verimliliği): radar arka plan işidir — manuel taramanın
+# 1.2 sn temposunun ~1/5'i yeter; CPU/ağ tüketimi orantısal düşer.
+RADAR_DELAY_SEC = 6.0
+RADAR_IDLE_POLL_SEC = 10
 
 _radar_watchdog_thread: Optional[threading.Thread] = None
 
@@ -732,6 +755,11 @@ def radar_refill(db) -> List[str]:
     for cfg in COUNTRIES_CONFIG:
         if cfg["country"] not in PARALLEL_COUNTRIES:
             continue
+        # LOOP22-43 (kaynak verimliliği): radar dalgalarında web_crawl YOK —
+        # radar sentetik aday üretir; sentetik domain gerçek DNS'te olmadığı
+        # için her kayıt 3'lü DNS-fail retry storm'u demek (CPU+ağ israfı).
+        # Gerçek kaynak bağlandığında web_crawl dalgalara geri gelir.
+        sources = [s for s in cfg["sources"] if s != "web_crawl"]
         job_id = f"radar-w{wave}-{cfg['country'].lower().replace('ı', 'i').replace('ü', 'u').replace('ç', 'c')}"
         title = cfg["titles"][wave % len(cfg["titles"])]
         city = cfg["cities"][wave % len(cfg["cities"])]
@@ -745,7 +773,7 @@ def radar_refill(db) -> List[str]:
             ) VALUES (?,?,?,?,?,?,?,?,?,?)""",
             (
                 job_id, cfg["country"], city, title,
-                json.dumps(cfg["sources"], ensure_ascii=False), "queued",
+                json.dumps(sources, ensure_ascii=False), "queued",
                 RADAR_WAVE_TARGET, 0, 0,
                 f"RADAR dalga {wave} — {city} / {title}",
             ),
@@ -778,11 +806,45 @@ def _radar_watchdog_loop() -> None:
                 with DB_WRITE_LOCK:
                     with connect() as db:
                         radar_refill(db)
-            if _alive_worker_count() == 0:
-                print("[RADAR] Worker'lar ölmüş — yeniden ayağa kaldırılıyor.")
-                start_parallel_crawler()
+            # LOOP22-43: per-country onarım — TÜM worker'ların ölmesini
+            # beklemez; ölü ülke hattını tek tek kaldırır (3/5 degradasyonu
+            # canlı ölçümde yakalandı).
+            _ensure_country_workers()
         except Exception as exc:  # watchdog asla ölmemeli
             print(f"[RADAR] Watchdog hatası (yeniden denenecek): {exc}")
+
+
+def _ensure_country_workers() -> List[str]:
+    """Ölmiş ülke worker thread'lerini yeniden başlatır (radar delay ile).
+    Dönen değer: yeniden başlatılan ülke listesi."""
+    delay = CRAWLER_STATE.get("radar_delay_sec", RADAR_DELAY_SEC)
+    revived = []
+    for c in PARALLEL_COUNTRIES:
+        t = _parallel_threads.get(c) if isinstance(_parallel_threads, dict) else None
+        if t is None or not t.is_alive():
+            print(f"[RADAR] {c} worker'ı yok/ölü — yeniden başlatılıyor.")
+            _spawn_country_worker(c, delay)
+            revived.append(c)
+    return revived
+
+
+def _spawn_country_worker(country: str, delay_sec: float) -> threading.Thread:
+    """Tek bir ülke worker thread'i başlatır ve defterine işler."""
+    global _parallel_threads
+    if not isinstance(_parallel_threads, dict):
+        _parallel_threads = {}
+    idx = PARALLEL_COUNTRIES.index(country) + 1
+    t = threading.Thread(
+        target=_country_worker_loop,
+        args=(country, delay_sec, idx),
+        name=f"Worker-{country}",
+        daemon=True,
+    )
+    _parallel_threads[country] = t
+    ACTIVE_WORKERS_STATE[country]["status"] = "crawling"
+    ACTIVE_WORKERS_STATE[country]["message"] = "Kuyruktan görev bekleniyor..."
+    t.start()
+    return t
 
 
 def _start_radar_watchdog() -> None:
@@ -803,9 +865,10 @@ def _stop_radar_watchdog() -> None:
     # burada yalnızca referans temizlenir.
 
 
-def enable_radar(delay_sec: float = 1.2) -> Dict[str, Any]:
+def enable_radar(delay_sec: float = RADAR_DELAY_SEC) -> Dict[str, Any]:
     """Radar modunu açar: ayar kaydedilir + worker'lar başlatılır."""
     _set_radar_setting(True)
+    CRAWLER_STATE["radar_delay_sec"] = delay_sec   # watchdog onarımı bunu kullanır
     with DB_WRITE_LOCK:
         with connect() as db:
             created = radar_refill(db)
@@ -834,7 +897,8 @@ def radar_boot_start() -> None:
             print("[RADAR] Kapalı — normal açılış.")
             return
         print("[RADAR] Ayar 'on' — sunucu açılışında tarama devralınıyor...")
-        start_parallel_crawler()
+        delay = CRAWLER_STATE.get("radar_delay_sec", RADAR_DELAY_SEC)
+        start_parallel_crawler(delay_sec=delay)
         _start_radar_watchdog()
         CRAWLER_STATE["message"] = "RADAR MODU: sunucu açılışında otomatik tarama devralındı."
     except Exception as exc:

@@ -504,7 +504,9 @@ class NautiGraphHandler(SimpleHTTPRequestHandler):
         # 0.2 RADAR MODU (LOOP21-42): sürekli tarama anahtarı
         if path == "/api/radar/toggle":
             if data.get("enabled"):
-                return self.send_json(enable_radar(delay_sec=float(data.get("delay_sec", 1.2))))
+                if "delay_sec" in data:
+                    return self.send_json(enable_radar(delay_sec=float(data["delay_sec"])))
+                return self.send_json(enable_radar())   # düşük güç default
             return self.send_json(disable_radar())
 
         # 1. Yeni Şirket Ekleme / Güncelleme

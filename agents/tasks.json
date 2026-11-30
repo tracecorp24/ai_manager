@@ -1,6 +1,6 @@
 {
   "$comment": "NautiGraph 5-ajan loop board. Durumlar: pending|in_progress|in_review|done|rejected|blocked",
-  "updated_at": "2026-11-30 (TUR 27 — RADAR)",
+  "updated_at": "2026-11-30 (TUR 28 — RADAR EKONOMİ)",
   "cards": [
     {
       "id": "LOOP1-01",
@@ -763,6 +763,25 @@
         "business_manager/tests/test_stdout_encoding_safety.py",
         "agents/baselines/dom_snapshot.json",
         "agents/baselines/panel_full.png"
+      ]
+    },
+    {
+      "id": "LOOP22-43",
+      "title": "RADAR kaynak verimliliği — ölçülmüş optimizasyon paketi (çok az kaynak tüketimi)",
+      "owner": "OPS",
+      "created_by": "REVIEWER",
+      "status": "done",
+      "revision_round": 1,
+      "revision_notes": "Kullanıcı hedefi: 'çok az kaynak tüketen radar'. Canlı ölçümlerle 4 bulgu + 4 düzeltme: (1) worker'lar kuyruk boşalınca thread'i TERK EDİYORDU (canlı ölçüm: 5/5→3/5 degradasyon) → radar açıkken idle-park (10 sn poll); (2) web_crawl sentetik domain'lerde garantili DNS-fail 3'lü retry storm'ydu (sayfalarca log) → radar açıkken EKONOMİK MOD: tüm görevlerde web zenginleştirme atlanır (anahtar + 'Web Siteleri'/'Web Crawl' etiketleri — kök neden: seed görevleri insan-okur etiket saklıyor, 'Web' alt-dizesi koşulu etiketleri yakalıyordu); (3) radar delay 1.2→6.0 sn; (4) watchdog tüm-ölüm bekliyordu → per-country onarım.",
+      "acceptance_criteria": [
+        "Ölçüm: RAM 166→87.5 MB (-47%), CPU %0.2→%0.17, DNS-fail dakikalarca sayfa→0 — TAMAM",
+        "Worker kararlılığı: 3/5 degradasyon → 5/5 kararlı (idle-park + per-country repair) — TAMAM",
+        "9 ekonomi testi; 190/190 tam paket — TAMAM"
+      ],
+      "files": [
+        "business_manager/crawler_worker.py",
+        "business_manager/server.py",
+        "business_manager/tests/test_radar_economy.py"
       ]
     }
   ]

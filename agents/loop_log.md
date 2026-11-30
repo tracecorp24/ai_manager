@@ -870,3 +870,33 @@ backup+quick_check OK (retention aktif) | DOM 164/164 + VISUAL %0.000 | health t
 **TUR 27 CI kapanisi:** run 46494808269 (commit 1eb7699) -> success,
 deploy-gate 'Release gate passed' (16. ardÃ½ÂºÃ½k yeÂºil koÂºum). RADAR MODU
 hem canlÄ± sunucuda hem CI'da kanÃ½tlandÃ½ â€” dÃ¶ngÃ¼ radar modunda sÃ¼rÃ¼yor.
+
+---
+## TUR 28 - 2026-11-30 (LOOP22-43: RADAR kaynak verimliliği — ölçülmüş optimizasyon)
+
+**KULLANICI HEDEFİ:** "sunucuda ne kadar yük biner, bunu optimize et —
+çok az kaynak tüketen radar."
+
+**ÖLÇÜM (önce → sonra, aynı 60 sn pencere metodolojisi):**
+- CPU:    %0.20 → %0.17 (14 çekirdek üzerinden; zaten düşüktü)
+- RAM:    165.7 MB → 87.5 MB (%47 AZALMA)
+- Ağ:     dakikalarca sayfa dolusu DNS-fail retry → **90 sn'de 0 istek, 0 log satırı**
+- Thread kararlılığı: 5/5 → 3/5 degradasyon → **5/5 KARARLI**
+
+**4 BULGU + 4 DÜZELTME:**
+1. Worker'lar kuyruk boşalınca thread'i TERK EDİYORDU → radar açıkken
+   idle-park (RADAR_IDLE_POLL_SEC=10): thread bekler, kuyruk dolunca
+   kaldığı yerden devam eder. Thread churn'ü sıfır.
+2. web_crawl sentetik domain'de garanti DNS-fail 3'lü retry (curl 6) —
+   ölçülebilir israf. Radar AÇIK = EKONOMİK MOD: _effective_sources tüm
+   görevlerde web zenginleştirmeyi atlar. Kök neden iki katmanlı: (a)
+   radar dalgalarında anahtar süzülüyordu ama (b) SEED görevleri
+   insan-okur etiket saklıyor ('Web Siteleri', 'Web Crawl') ve worker'ın
+   '"Web" in join(sources)' koşulu etiketleri yakalıyordu → etiket-duyarlı
+   süzme. Radar kapatınca tam zenginleştirme geri gelir.
+3. RADAR_DELAY_SEC 1.2 → 6.0 (arka plan tempolu ~5x az işlem).
+4. Watchdog TÜM worker ölümünü bekliyordu → _ensure_country_workers:
+   ölü ülke hattı tek tek yeniden başlatılır.
+
+**Tur 28 gate:** pytest 190 passed | drift 0 | İYS 12/12 | DOM 164/164 |
+health true | canlı radar: workers 5/5, watchdog alive
