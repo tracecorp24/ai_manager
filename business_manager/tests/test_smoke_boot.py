@@ -41,6 +41,9 @@ class TestBootSmoke:
         status, body = _get(server_instance + "/app.js")
         assert status == 200
         assert b"(async function" in body[:2000]
+        # LOOP3-10 adım 1: NG namespace köprüsü servis ediliyor olmalı
+        assert b"window.NG" in body
+        assert b"NG.state = state" in body
 
     def test_consent_checkbox_visible_in_served_page(self, server_instance):
         # LOOP2-09: KVKK rıza onay kutusu canlı sayfada gerçekten görünüyor olmalı

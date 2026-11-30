@@ -1,6 +1,6 @@
 {
   "$comment": "NautiGraph 5-ajan loop board. Durumlar: pending|in_progress|in_review|done|rejected|blocked",
-  "updated_at": "2026-11-30 (TUR 5)",
+  "updated_at": "2026-11-30 (TUR 6)",
   "cards": [
     {
       "id": "LOOP1-01",
@@ -115,7 +115,7 @@
       "title": "frontend/app.js (184KB) modülerleştirme",
       "owner": "CODER",
       "created_by": "ARCHITECT",
-      "status": "blocked",
+      "status": "rejected",
       "revision_round": 0,
       "acceptance_criteria": [
         "app.js ES modüllere bölünür, index.html script yüklemesi güncellenir",
@@ -124,7 +124,8 @@
       "files": [
         "business_manager/frontend/app.js"
       ],
-      "notes": "BLOCKED (kanitli): app.js 3580 satirlik TEK async IIFE '(async function () { ... })()' — tum state ve fonksiyonlar tek closure'da. Sira ile script chunk'larina bolmek closure kapsamini kirar ve canli paneli bozar. node --check ile dogrulandi (syntactically tek birim). On kosul: LOOP3-10."
+      "notes": "BLOCKED (kanitli): app.js 3580 satirlik TEK async IIFE '(async function () { ... })()' — tum state ve fonksiyonlar tek closure'da. Sira ile script chunk'larina bolmek closure kapsamini kirar ve canli paneli bozar. node --check ile dogrulandi (syntactically tek birim). On kosul: LOOP3-10.",
+      "revision_notes": "KART REDDEDİLDİ (ön kabul yanlıştı): app.js hiçbir sayfa tarafından yüklenmiyor (yetim/legacy). Gerçek frontend split LOOP3-11 ile index.html inline script'leri üzerinden yapıldı."
     },
     {
       "id": "LOOP2-07",
@@ -189,8 +190,8 @@
       "title": "app.js state-lifting refactor'u + DOM regresyon arac seti (LOOP2-06 on kosulu)",
       "owner": "CODER",
       "created_by": "ARCHITECT",
-      "status": "pending",
-      "revision_round": 0,
+      "status": "done",
+      "revision_round": 1,
       "notes": "Tek IIFE closure'unu paylasilan bir namespace'e (window.NG.state) kademeli tasima; her adimda DOM anlik goruntusu karsilastirmasi. Araclar: Playwright (veya basit chromium screenshot) + kayitli DOM snapshot.",
       "acceptance_criteria": [
         "window.NG namespace'i olusturulur, state ve yardimcilar kademeli tasinir",
@@ -199,6 +200,26 @@
       ],
       "files": [
         "business_manager/frontend/app.js"
+      ],
+      "revision_notes": "Araç seti kuruldu: appjs_symbol_inventory.py (52 fn/266 var baseline) + dom_snapshot.py (Playwright, gerçek tarayıcı DOM baseline: 161 id/6 sekme/0 hata). KRİTİK KEŞİF: app.js yetim — NG köprüsü ölü dosyaya yapıldı; gerçek hedef index.html inline script'leri çıktı -> LOOP3-11. app.js @deprecated işaretlendi."
+    },
+    {
+      "id": "LOOP3-11",
+      "title": "index.html inline script'lerini dış js dosyalarına taşı (GERÇEK frontend split)",
+      "owner": "CODER",
+      "created_by": "ARCHITECT",
+      "status": "in_progress",
+      "revision_round": 0,
+      "notes": "LOOP3-10 KEŞFİ: app.js yetim dosya — hiçbir HTML referans etmiyor; canlı panelin motoru index.html'in 2965 satırlık inline script'iydi. TUR 6 adım 1: blok byte-birebir js/panel.js'e taşındı (node --check OK, DOM snapshot 161/161 id eşleşti, 0 konsol hatası). index.html 4439 -> 1474 satır.",
+      "acceptance_criteria": [
+        "Blok içeriği byte-birebir taşınır (hash doğrulaması) — ADIM 1 TAMAM",
+        "Script yükleme sırası ve yürütme konumu korunur (body sonu) — TAMAM",
+        "DOM snapshot karşılaştırması birebir — TAMAM (161/161 id, 0 hata)",
+        "Sonraki adım: panel.js'in kendi içinde mantıksal modüllere bölünmesi (server API, render, event handlers)"
+      ],
+      "files": [
+        "business_manager/frontend/index.html",
+        "business_manager/frontend/js/panel.js"
       ]
     }
   ]

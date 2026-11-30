@@ -183,3 +183,37 @@ check_schema_drift.py          → exit 0
 backup_db.py --verify          → BACKUP OK + quick_check ok
 check_health.py                → healthy: true
 ```
+
+---
+
+## TUR 6 - 2026-11-30 (LOOP3-10: arac seti + COK KRITIK kesif + gercek split basladi)
+
+**TESTER - kesif zinciri (loop modelinin en degerli ciktisi):**
+1. Playwright kuruluymus (1.65.2), tarayici binary'leri kuruldu (chromium v1255).
+2. tools/dom_snapshot.py yazildi -> canli sayfa acildi -> **app.js hic yuklenmiyor!**
+   document.scripts icinde yalnizca tailwind CDN var; window.NG = null.
+3. Tum frontend HTML'leri tarandi: **app.js'i referans eden dosya YOK.** app.js yetim/legacy.
+4. Canli panelin gercek motoru: index.html icindeki **2965 satirlik inline script** (1472-4436).
+5. Sonuc: LOOP2-06'nin on kabulu ("app.js canli paneli besliyor") **yanlisti** -> kart rejected;
+   NG koprusu olu dosyaya yapilmis oldu -> app.js'e @deprecated notu eklendi.
+
+**CODER - LOOP3-11 adim 1 (dogru hedefe ilk gercek split):**
+- Inline script blogu **byte-birebir** frontend/js/panel.js'e tasindi
+  (Compare-Object -SyncWindow 0 ile satir-satir eslesme: True, 2964/2964).
+- index.html'de script src=js/panel.js tam olarak ayni konuma (body sonu,
+  tum markup'tan sonra - yurutme semantigi korunur).
+- index.html: **4439 -> 1474 satir.**
+
+**TESTER - gercek tarayici dogrulamasi:**
+
+    python tools/dom_snapshot.py
+    -> [SNAPSHOT OK] id: 161 (baseline 161) | konsol hatasi: 0
+
+Panel dis script ile **birebir ayni** render ediliyor; kullanici yenilese fark gormeyecek.
+Ayrica node --check js/panel.js OK.
+
+**OPS:** CI'a node --check frontend/js/panel.js eklendi.
+
+**Ders (loop modeli):** 5 tur boyunca "app.js canli panel" varsayimiyla calistik;
+gercek tarayicida snapshot almaya calismak varsayimi cokertti. **DOM snapshot
+regresyon araci olmadan frontend refactor'una baslamamak** artik ekip kurali.

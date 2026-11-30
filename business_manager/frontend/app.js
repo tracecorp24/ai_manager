@@ -1,9 +1,20 @@
 /**
  * Business Manager — Enterprise Insights & Customer Intelligence Engine
  * Google & PowerBI Kurumsal Analitik Mimarisi
+ *
+ * @deprecated (LOOP3-10 keşfi, TUR 6): Bu dosya HİÇBİR HTML sayfası tarafından
+ * yüklenmiyor (yetim/legacy). Canlı panelin gerçek motoru index.html'in içindeki
+ * inline script'ti; TUR 6'da frontend/js/panel.js olarak dışarı taşındı.
+ * Bu dosya arşiv amacıyla korunmaktadır; düzenlemeyin.
  */
 
 (async function () {
+    // 0. NG Namespace Köprüsü (LOOP3-10, adım 1 — davranış koruyucu)
+    // Kademeli state-lifting refactor'unun sahnesi: dış dünya (testler, geliştirici
+    // konsolu) iç durumu okuyabilir; closure kapsamının kendisi DEĞİŞMEDİ.
+    window.NG = window.NG || { version: "0.1.0" };
+    const NG = window.NG;
+
     // 1. Yetki ve Oturum Kontrolü
     if (!await guardProtectedPage()) return;
 
@@ -3575,6 +3586,7 @@ Kusursuz, profesyonel, modern dijital ajans dilinde, güven veren ve ikna edici 
     }
 
     // Başlat
+    NG.state = state; // LOOP3-10 adım 1: iç durum dışarıya açıldı (referans paylaşımı — davranış değişmez)
     initEventHandlers();
     await loadData();
 })();

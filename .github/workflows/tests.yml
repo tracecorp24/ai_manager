@@ -34,6 +34,14 @@ jobs:
       - name: Database backup gate (canlı DB varsa yedekle + doğrula)
         run: python ../tools/backup_db.py --verify
 
+      - name: Frontend syntax check (app.js legacy + panel.js canlı)
+        run: |
+          node --check frontend/app.js
+          node --check frontend/js/panel.js
+
+      - name: app.js symbol inventory regression (LOOP3-10 güvenlik ağı)
+        run: python ../tools/appjs_symbol_inventory.py
+
       # RELEASE GATE: yukarıdaki adımların tümü yeşil olmadan deploy job'ı koşmaz.
   deploy-gate:
     needs: test
