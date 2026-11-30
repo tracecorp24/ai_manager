@@ -1,6 +1,6 @@
 {
   "$comment": "NautiGraph 5-ajan loop board. Durumlar: pending|in_progress|in_review|done|rejected|blocked",
-  "updated_at": "2026-11-30 (TUR 17)",
+  "updated_at": "2026-11-30 (TUR 18)",
   "cards": [
     {
       "id": "LOOP1-01",
@@ -560,6 +560,24 @@
       ],
       "files": [
         "business_manager/tests/test_frontend_panel.py"
+      ]
+    },
+    {
+      "id": "LOOP12-32",
+      "title": "Backup retention politikası (--retain N + --retain-only + 5 test)",
+      "owner": "OPS",
+      "created_by": "REVIEWER",
+      "status": "done",
+      "revision_round": 0,
+      "notes": "Yedekler birikiyordu (17 adet x 1.2MB). backup_db.py'ye apply_retention() eklendi: --retain N (varsayılan 20, 0=sınırsız=eski davranış) en yeni N yedeği korur; --retain-only N yedek almadan temizlik yapar. sqlite backup API'si ile WAL-tutarlı anlık görüntü korundu. GERÇEK KOŞUM KANITI: 17 yedek -> --retain 5 -> 13 silindi, 5 korundu; --retain-only 3 -> 2 silindi, 3 kaldı. quick_check ile en yeni yedek sağlam doğrulanır (gate'te --verify zaten var).",
+      "acceptance_criteria": [
+        "5 birim test (en yeni N korunur, 0=sınırsız, limit-altı, limit-eşit, dizin-yok) — TAMAM",
+        "Gerçek koşum: 17->5 yedek + retain-only doğrulandı — TAMAM",
+        "Gate default'unda retention aktif (retain 20) — TAMAM"
+      ],
+      "files": [
+        "tools/backup_db.py",
+        "business_manager/tests/test_backup_retention.py"
       ]
     }
   ]

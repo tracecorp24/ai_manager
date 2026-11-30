@@ -574,3 +574,22 @@ BES ardıslık gercek CI yesili. (node 20 annotation yok — LOOP8-26 kalici)
 
 **Tur 17 gate:** pytest 124 passed | drift exit 0 | IYS exit 0 (12/12) |
 backup+quick_check OK | DOM 161/161 + VISUAL %0.000 | health true
+
+
+---
+
+## TUR 17 CI KAPANIS + TUR 18 (LOOP12-32: backup retention)
+
+**TUR 17 CI:** run 46485816403 -> success, deploy-gate 'Release gate passed'.
+ALTI ardısık gercek Actions kosumu yesili.
+
+**OPS - LOOP12-32 (backup retention):**
+- Sorun: her gate kosumunda yeni yedek birikiyor (17 adet x 1.2MB, sinsine buyur)
+- backup_db.apply_retention(): dosya adi siralamasi = zaman sirasi (sortable stamp),
+  en yeni N korunur, eskiler silinir; silme hatasinda WARN + devam (asla fail etmez)
+- --retain N (default 20, 0=sinirsiz=eski davranis) + --retain-only N (yalniz temizlik)
+- GERCEK KOŞUM: 17 -> --retain 5 -> 13 silindi / 5 korundu; --retain-only 3 -> 2 silindi
+- 5 izole birim test (tempdir): en-yeni-N, sinirsiz-0, limit-alti, limit-esit, dizin-yok
+
+**Tur 18 gate:** pytest 129 passed | drift exit 0 | IYS exit 0 (12/12) |
+backup+quick_check OK (retention aktif) | DOM 161/161 + VISUAL %0.000 | health true
