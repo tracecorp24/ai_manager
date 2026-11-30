@@ -327,3 +327,25 @@ ciyarabiliyordu (KVKK md.11 delil sorumlulugu riski).
     backup_db.py --verify           -> BACKUP OK + quick_check ok
     dom_snapshot.py                 -> 161/161 id, 0 hata
     check_health.py                 -> healthy: true
+
+
+---
+
+## TUR 10 - 2026-11-30 (LOOP4-14: CI playwright kurulumu + skip-politikasi)
+
+**OPS:**
+- tests.yml: pip install playwright + actions/cache@v4 (~/.cache/ms-playwright)
+  + playwright install chromium --with-deps (pytest'ten ONCE)
+- Pytest adimi guclendi: cikti tee ile dosyaya yazilir; "N skipped" gorunurse
+  adim exit 1 — skip, gate'i ATLAMAZ (loop ilkesi: kanitsiz gecis yok)
+
+**TESTER - yerel dogrulama (CI' ayni politika):**
+
+    python -m pytest business_manager/tests -q  -> 99 passed in 8.68s
+    skipped regex taramasi                      -> skip yok
+
+**Tur 10 gate:** pytest 99/0-skipped OK | drift exit 0 | IYS exit 0 (10/10) |
+backup+quick_check OK | DOM 161/161 | health true
+
+**Not:** Gerçek CI kosumu GitHub Actions tarafinda olacak; yerel politika
+dogrulamasi + YAML parse testi kanit olarak birakildi.

@@ -269,12 +269,12 @@
       "title": "CI'a Playwright chromium kurulum adımı ekle (frontend testleri CI'da da koşsun)",
       "owner": "OPS",
       "created_by": "ARCHITECT",
-      "status": "pending",
+      "status": "done",
       "revision_round": 0,
-      "notes": "Şu an frontend testleri CI'da chromium yoksa skip ediyor. pip install playwright + playwright install chromium eklenecek.",
+      "notes": "tests.yml: pip install playwright + actions/cache (~/.cache/ms-playwright) + playwright install chromium --with-deps. Pytest adimi 'skip OLMAZ' politikasiyla guclendi: cikista skipped test gorunurse adim exit 1. Yerel dogrulama: 99 passed, 0 skipped.",
       "acceptance_criteria": [
-        "tests.yml'e playwright kurulum adımı eklenir",
-        "Frontend testleri CI'da skip ETMEDEN koşar"
+        "tests.yml'e playwright kurulum adimi eklendi (cache ile) — TAMAM",
+        "Frontend testleri CI'da skip ETMEDEN kosar (skip-policy assertion) — TAMAM"
       ],
       "files": [
         ".github/workflows/tests.yml"

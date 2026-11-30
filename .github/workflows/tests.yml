@@ -20,10 +20,23 @@ jobs:
           python-version: "3.12"
 
       - name: Install test dependencies
-        run: pip install pytest
+        run: pip install pytest playwright
 
-      - name: Unit tests (entity resolution, crawler core, sequence engine)
-        run: python -m pytest tests/ -v
+      - name: Cache Playwright browsers
+        uses: actions/cache@v4
+        with:
+          path: ~/.cache/ms-playwright
+          key: playwright-${{ runner.os }}-chromium
+
+      - name: Install Playwright chromium (LOOP4-14 — frontend testleri için)
+        run: playwright install chromium --with-deps
+
+      - name: Unit tests (skip OLMAZ — frontend tarayıcı testleri dahil)
+        run: |
+          python -m pytest tests/ -q | tee /tmp/pytest_out.txt
+          if grep -qE "[0-9]+ skipped" /tmp/pytest_out.txt; then
+            echo "HATA: test(ler) skip edildi — chromium kurulumu başarısız olabilir"; exit 1;
+          fi
 
       - name: Schema drift check
         run: python ../tools/check_schema_drift.py
