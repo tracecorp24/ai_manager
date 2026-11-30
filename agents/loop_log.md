@@ -521,3 +521,9 @@ Sonuc: MCP sunucusu refactor'dan ETKILENMEDI — uyumlu.
 
 **Tur 15 gate:** pytest 117 passed | drift exit 0 | IYS exit 0 |
 backup+quick_check OK | DOM 161/161 + VISUAL %0.000 | health true
+
+
+**TUR 15 CI kapanisi:** run 46484839654 (commit a322d5f) -> success,
+deploy-gate 'Release gate passed'. Dort ardısik gercek CI kosumu yesil
+(46482267876, 46483274829, 46483941472, 46484839654). Gorsel regresyon
+baseline'i repoya girdi; sonraki kosumlarda piksel farki gate'in parcasi.
