@@ -251,3 +251,105 @@ class TestPanelCrawlerDeep:
         assert "42" in html
         assert "animate-pulse" in html  # crawling durum göstergesi
         assert errors == []
+
+
+@pytest.mark.skipif(not CHROMIUM_OK, reason="Playwright chromium kurulu değil")
+class TestPanelDashboard:
+    """LOOP7-22: dashboard modülü (panel.dashboard.js) test kapsamı."""
+
+    def test_generate_fallback_panel_data_from_rest_companies(self, panel_page):
+        """REST'ten gelen gerçek COMPANIES listesinden fallback analytics türetmeli."""
+        page, errors = panel_page
+        page.evaluate("generateFallbackPanelData()")
+        active = page.evaluate("PANEL_ANALYTICS_DATA.kpis.active_in_pool")
+        total = page.evaluate("PANEL_ANALYTICS_DATA.kpis.total_companies")
+        assert active >= 1          # seed firması sayıldı
+        assert total > 0
+        assert page.evaluate(
+            "PANEL_ANALYTICS_DATA.country_distribution.length"
+        ) >= 5
+
+    def test_render_panel_dashboard_populates_kpi_cards(self, panel_page):
+        page, errors = panel_page
+        page.evaluate("generateFallbackPanelData(); renderPanelDashboard(PANEL_ANALYTICS_DATA)")
+        total_txt = page.evaluate(
+            "document.getElementById('card-total-companies').textContent"
+        )
+        assert total_txt.strip() != ""
+        updated = page.evaluate(
+            "document.getElementById('panel-updated-time').textContent"
+        )
+        assert ":" in updated  # saat formatı
+        assert errors == []
+
+    def test_render_daily_histogram_bars_and_table(self, panel_page):
+        page, errors = panel_page
+        flow = [
+            {"date": "D1", "new_companies": 100, "total_fetched": 300},
+            {"date": "D2", "new_companies": 250, "total_fetched": 900},
+            {"date": "D3", "new_companies": 500, "total_fetched": 1500},
+        ]
+        page.evaluate(f"renderDailyHistogram({json.dumps(flow, ensure_ascii=False)})")
+        bars = page.evaluate(
+            "document.querySelectorAll('#daily-histogram-container > div').length"
+        )
+        rows = page.evaluate(
+            "document.querySelectorAll('#daily-table-tbody tr').length"
+        )
+        assert bars == 3
+        assert rows == 3
+
+    def test_render_country_donut_legend_and_center(self, panel_page):
+        page, errors = panel_page
+        countries = [
+            {"country": "Türkiye", "count": 10, "percent": 66.6, "color": "#06b6d4"},
+            {"country": "Almanya", "count": 5, "percent": 33.4, "color": "#ec4899"},
+        ]
+        page.evaluate(
+            f"renderCountryDonut({json.dumps(countries, ensure_ascii=False)}, 15)"
+        )
+        center = page.evaluate(
+            "document.getElementById('donut-center-total').textContent"
+        )
+        assert center.replace(".", "") == "15"
+        legend_items = page.evaluate(
+            "document.querySelectorAll('#country-legend-container > div, "
+            "#country-legend-container > span').length"
+        )
+        assert legend_items >= 2
+        assert errors == []
+
+
+@pytest.mark.skipif(not CHROMIUM_OK, reason="Playwright chromium kurulu değil")
+class TestPanelSeedFallback:
+    """LOOP7-23: onarılan seed verisi panelde GERÇEKTEN render ediliyor mu?"""
+
+    def test_offline_fallback_renders_repaired_seed_data(self, panel_page):
+        """Backend'e /api/dashboard erişimi engellenir → panel.js yerel seed'e
+        düşer → demo verisi tabloya basılır. LOOP6-21 öncesi bu metinler
+        cp857-mojibake idi; artık düzgün Türkçe görünmeli."""
+        page, errors = panel_page
+
+        def _abort(route):
+            route.abort()
+
+        page.route("**/api/dashboard", _abort)
+        try:
+            page.evaluate("loadAllData()")
+            page.wait_for_timeout(400)
+            count = page.evaluate("COMPANIES.length")
+            # panel.seed.js fallback: 10 demo firma (onarılmış Türkçe isimlerle)
+            assert count == 10, f"Seed fallback yüklenmedi (COMPANIES={count})"
+            page.evaluate("switchTab('discovery'); applyFilters()")
+            page.wait_for_timeout(300)
+            table_text = page.evaluate(
+                "document.getElementById('view-discovery').innerText"
+            )
+            # Mojibake kalıntısı kullanıcıya GÖRÜNMEMELİ
+            for marker in ("├", "─", "┼", "Ã", "Â"):
+                assert marker not in table_text, f"DOM'da mojibake marker kaldı: {marker}"
+            # Onarılan örnek firma adı gerçekten görünmeli
+            assert "MÜHENDİSLİK" in table_text or "AEGEAN" in table_text
+        finally:
+            page.unroute("**/api/dashboard")
+        assert errors == []

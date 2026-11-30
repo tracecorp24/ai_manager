@@ -426,3 +426,31 @@ GitHub Actions uzerinde YEŞIL tamamlandi — deploy-gate 'Release gate passed'.
 Iki ardısik gercek CI koşumu (46482267876 + 46483274829) yesil; LOOP6-19 kapsami
 tamlananarak kapatildi. Not: actions/cache@v4 Node 20 deprecation uyarisi var
 (actions Node 24'e zorlaniyor) — zararsiz, izleme listesinde.
+
+
+---
+
+## TUR 13 - 2026-11-30 (LOOP7-22 dashboard testleri + LOOP7-23 seed render kaniti + LOOP7-24 deploy gate)
+
+**REVIEWER - deploy workflow denetimi (LOOP7-24):**
+- github-pages.yml + deploy.yml: icerik dogru klasor (business_manager/frontend,
+  js/ modul agaciyla uyumlu) ANCAK testlerle PARALEL kosuyordu — kirmizi
+  testte bile deploy edebilirdi (release-gate disiplini acigi)
+- Fix: workflow_run trigger -> 'Tests and Compliance Gates' success + main branch sarti
+- CF Pages son kosumu success (secrets mevcut); GH Pages'te backend olmadigindan
+  panel seed fallback ile demo modunda acilir (LOOP5-16 same-origin ile tutarli)
+
+**TESTER/CODER - LOOP7-22:**
+- TestPanelDashboard: generateFallbackPanelData gercek REST COMPANIES'inden
+  analytics turetiyor (active_in_pool>=1); renderPanelDashboard KPI kartlari
+  dolu; renderDailyHistogram 3 bar/3 satir; renderCountryDonut merkez=15 + legend>=2.
+
+**TESTER - LOOP7-23 (seed onariminin KULLANICI GORUNURU kaniti):**
+- route-abort ile offline simule -> loadLocalSeedFallback -> COMPANIES==10
+- switchTab('discovery') + applyFilters -> DOM innerText: 0 mojibake marker
+  (├ ─ ┼ Ã Â) + onarilan 'AEGEAN ... MUHENDISLIK' adi GORUNUR
+- Bulgu: innerText gizli view'lari icermez -> ilk yazimda body.innerText
+  yetersizdi, gorunum-ozel dogrulamaya gecildi (test kendisi de ogrendi)
+
+**Tur 13 gate:** pytest 111 passed | drift exit 0 | IYS exit 0 (10/10) |
+backup+quick_check OK | DOM 161/161 | health true

@@ -1,12 +1,15 @@
 name: Deploy to Cloudflare Pages
 
 on:
-  push:
-    branches: [main]
-  workflow_dispatch:
+  workflow_run:
+    workflows: ["Tests and Compliance Gates"]
+    types: [completed]
 
 jobs:
   deploy:
+    if: >-
+      github.event.workflow_run.conclusion == 'success' &&
+      github.event.workflow_run.head_branch == 'main'
     runs-on: ubuntu-latest
     name: Deploy
     permissions:
@@ -31,4 +34,3 @@ jobs:
           test -n "$DEPLOYMENT_URL"
           curl --location --fail --silent --show-error --retry 6 --retry-delay 5 --output "$RUNNER_TEMP/site.html" "$DEPLOYMENT_URL"
           grep -Eqi '(NautiGraph|Business Manager)' "$RUNNER_TEMP/site.html"
-

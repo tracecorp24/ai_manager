@@ -1,6 +1,6 @@
 {
   "$comment": "NautiGraph 5-ajan loop board. Durumlar: pending|in_progress|in_review|done|rejected|blocked",
-  "updated_at": "2026-11-30 (TUR 12)",
+  "updated_at": "2026-11-30 (TUR 13)",
   "cards": [
     {
       "id": "LOOP1-01",
@@ -391,6 +391,54 @@
         "business_manager/frontend/js/panel.features.js",
         "business_manager/frontend/js/panel.dashboard.js",
         "business_manager/frontend/js/panel.crawler.js"
+      ]
+    },
+    {
+      "id": "LOOP7-22",
+      "title": "Dashboard modülü test kapsamı (fallback analytics + KPI/donut/histogram render)",
+      "owner": "CODER",
+      "created_by": "ARCHITECT",
+      "status": "done",
+      "revision_round": 0,
+      "notes": "TestPanelDashboard: generateFallbackPanelData REST verisinden türetme, KPI kart doldurma, histogram bar/satır sayısı, donut merkez toplamı + legend.",
+      "acceptance_criteria": [
+        "4 dashboard testi gerçek chromium'da geçti — TAMAM (17/17 modül)"
+      ],
+      "files": [
+        "business_manager/tests/test_frontend_panel.py"
+      ]
+    },
+    {
+      "id": "LOOP7-23",
+      "title": "Onarılan seed verisinin panelde gerçek render kanıtı (offline fallback simülasyonu)",
+      "owner": "TESTER",
+      "created_by": "ARCHITECT",
+      "status": "done",
+      "revision_round": 1,
+      "revision_notes": "/api/dashboard route-abort ile offline simüle edildi → loadLocalSeedFallback tetiklendi → 10 demo firma tabloya basıldı; DOM innerText'te 0 mojibake marker (├─┼ÃÂ) + onarılan 'AEGEAN ... MÜHENDİSLİK' ismi görünür. Bulgu: innerText gizli view'ları içermediği için discovery sekmesine geçilerek doğrulandı (ilk yazımda gözden kaçtı).",
+      "acceptance_criteria": [
+        "Offline fallback: COMPANIES==10 (seed) — TAMAM",
+        "DOM'da 0 mojibake marker + onarılan isim görünür — TAMAM"
+      ],
+      "files": [
+        "business_manager/tests/test_frontend_panel.py"
+      ]
+    },
+    {
+      "id": "LOOP7-24",
+      "title": "Deploy workflow'ları test gate'ine bağlandı (release-gate disiplini)",
+      "owner": "OPS",
+      "created_by": "REVIEWER",
+      "status": "done",
+      "revision_round": 0,
+      "notes": "DENETİM: github-pages.yml + deploy.yml (CF Pages) her push'ta testlerle PARALEL koşuyordu — testler kırmızıyken bile deploy edebilirdi. Fix: workflow_run trigger 'Tests and Compliance Gates' success + head_branch=='main' şartına bağlandı. İçerik denetimi: her iki workflow business_manager/frontend'i deploy ediyor — LOOP3-11 modül split'i sonrası js/ ağacıyla UYUMLU (5 script + seed dahil). GH Pages'te backend yok → LOOP5-16 same-origin fix + seed fallback ile demo modu tasarlandığı gibi çalışır. CF Pages son koşumu success (secrets mevcut).",
+      "acceptance_criteria": [
+        "Deploy'lar artık test gate'ini bekler — TAMAM (workflow_run + if şartı)",
+        "Deploy içeriği güncel modül yapısıyla uyumlu — TAMAM"
+      ],
+      "files": [
+        ".github/workflows/github-pages.yml",
+        ".github/workflows/deploy.yml"
       ]
     }
   ]
