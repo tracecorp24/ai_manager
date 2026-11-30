@@ -1,6 +1,6 @@
 {
   "$comment": "NautiGraph 5-ajan loop board. Durumlar: pending|in_progress|in_review|done|rejected|blocked",
-  "updated_at": "2026-11-30 (TUR 21)",
+  "updated_at": "2026-11-30 (TUR 22)",
   "cards": [
     {
       "id": "LOOP1-01",
@@ -635,6 +635,25 @@
         "business_manager/database.py",
         "business_manager/data/nautigraph_seed.json",
         "business_manager/tests/test_dedup_merge_http.py"
+      ]
+    },
+    {
+      "id": "LOOP16-36",
+      "title": "resolve_candidate'ın crawler kayıt anında kuyruğu id'li satırlarla beslemesi (LOOP15-35 zincirinin tamamlanması)",
+      "owner": "CODER",
+      "created_by": "ARCHITECT",
+      "status": "done",
+      "revision_round": 2,
+      "revision_notes": "ÖNCE KÖK HATA (2 revizyon öğretisi): ilk tasarım kaydı ÖNCE INSERT edip SONRA tarıyordu — debug print'li turda ortaya çıktı ki INSERT OR REPLACE + vkn/domain UNIQUE kısıtı, aynı VKN'li mevcut şirketi SESSİZCE SİLİP yerine geçiriyordu (veri kaybı riski! scan 0 satır görüyordu çünkü cmp-ex1 silinmişti). YENİ MİMARİ: _dedup_preflight INSERT'TEN ÖNCE — merge_auto/strong kararı varsa kayıt HİÇ yazılmaz (winner korunur) + 'merged' denetim satırı (right_company_id NULL — kayıt hiç var olmadı); INSERT SONRA _enqueue_manual_candidates — manual_review/conflict → id'li pending satır (LOOP15-35 merge'inin gerçek tüketicisi). Winner politikası: önceki kayıt kazanır (kanıt geçmişi eski/zengin); zaten birleşmiş kayda denk gelen aday winner'a bağlanır.  Kayıt başına max 3 aday (kuyruk taşma koruması). 6 test: VKN-discard, fuzzy-pending-id'li, ilgisiz-sessiz, VKN-conflict-id'li, domain-winner, uçtan uca worker (tüm kuyruk satırları id'li).",
+      "acceptance_criteria": [
+        "6 test geçti (146/146 tam paket — yan etki yok) — TAMAM",
+        "Auto-merge yolu veri kaybını engelliyor (winner korunur, kopya yazılmaz) — TAMAM",
+        "Runtime kuyruk satırları 100% id'li (uçtan uca worker testi) — TAMAM",
+        "INSERT OR REPLACE veri kaybı riski belgelendi (loop_log) — TAMAM"
+      ],
+      "files": [
+        "business_manager/crawler_worker.py",
+        "business_manager/tests/test_dedup_feed.py"
       ]
     }
   ]

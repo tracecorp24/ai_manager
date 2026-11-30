@@ -24,6 +24,13 @@ from typing import Any, Dict, List, Optional
 from urllib.parse import parse_qs, urlparse
 
 from database import DB_PATH, ROOT, connect, initialise, row_to_dict, rows, DB_WRITE_LOCK
+from entity_resolution import (
+    JW_AUTO_THRESHOLD,
+    domain_root,
+    jaro_winkler,
+    normalize_name,
+    resolve_candidate,
+)
 from scrapling_engine import MaritimeScraplingEngine
 from crawler_core import MUSTERI_LISTESI, GEO_DATA, SOURCE_MAP, classify_source, generate_crawled_company
 from sequence_engine import compose_dispatch
@@ -232,6 +239,118 @@ def _crawler_worker(country: str, industry: str, sources: List[str], target_limi
 
 
 
+def _scan_dedup_candidates(db, new_company: Dict[str, Any]) -> list:
+    """LOOP16-36: yeni aday kaydı için potansiyel çiftleri ön-filtreleyip
+    resolve_candidate'a sokar. mevcut kayıtlar + merged_into hedefleri dahil.
+    Dönen: (existing_row_dict, resolve_sonucu) çiftleri."""
+    new_norm = normalize_name(new_company["legal_name"])
+    new_record = {
+        "id": new_company["id"],
+        "vkn": new_company.get("vkn"),
+        "domain": new_company.get("domain"),
+        "phones": [],
+        "legal_name": new_company["legal_name"],
+        "normalized_name": new_norm,
+        "province": new_company.get("province"),
+        "nace_code": new_company.get("nace_code"),
+        "trust_score": new_company.get("trust_score", 0),
+    }
+
+    existing_rows = db.execute(
+        "SELECT id, vkn, domain, legal_name, normalized_name, province, nace_code, trust_score, merged_into "
+        "FROM companies WHERE id != ?",
+        (new_company["id"],),
+    ).fetchall()
+
+    matches = []
+    for row in existing_rows:
+        ex = dict(row)
+        ex["normalized_name"] = ex.get("normalized_name") or normalize_name(ex["legal_name"])
+
+        # Ucuz ön-filtre: yalnızca potansiyel çiftler resolve'a girer
+        same_vkn = bool(ex.get("vkn")) and bool(new_record["vkn"]) and ex["vkn"] == new_record["vkn"]
+        ex_dom, new_dom = domain_root(ex.get("domain")), domain_root(new_record["domain"])
+        same_dom = bool(ex_dom) and ex_dom == new_dom
+        sim = jaro_winkler(ex["normalized_name"], new_norm)
+        if not (same_vkn or same_dom or sim >= 0.85):
+            continue
+
+        res = resolve_candidate(ex, new_record)
+        if res["decision"] != "no_match":
+            matches.append((ex, res))
+    return matches
+
+
+def _dedup_preflight(db, new_company: Dict[str, Any]) -> bool:
+    """LOOP16-36: INSERT'TEN ÖNCE çağrılmalı.
+
+    KRİTİK (REVIEWER bulgusu): save_crawled_record 'INSERT OR REPLACE' +
+    vkn/domain UNIQUE kısıtı kullanır — aynı VKN'li kayıt önce INSERT edilirse
+    mevcut şirketi SESSİZCE SİLİP YERİNE GEÇER (veri kaybı). Bu yüzden
+    merge_auto kararı burada, yazmadan önce verilir.
+
+    merge_auto / merge_strong → True döner: yeni kayıt HİÇ yazılmaz (winner
+    korunur), denetim için her iki tarafın adı taşıyan 'merged' kuyruk
+    satırı yazılır (right_company_id NULL — kayıt hiç var olmadı).
+    """
+    matches = _scan_dedup_candidates(db, new_company)
+    for ex, res in matches:
+        if res["decision"] in ("merge_auto", "merge_strong"):
+            winner_id = ex.get("merged_into") or ex["id"]  # zaten birleşmişse winner'a
+            db.execute(
+                """INSERT OR REPLACE INTO dedup_queue (
+                    id, similarity, reason, left_name, left_source, left_company_id,
+                    right_name, right_source, right_company_id, status, resolved_at
+                ) VALUES (?,?,?,?,?,?,?,?,?,?,CURRENT_TIMESTAMP)""",
+                (
+                    f"dq-auto-{new_company['id']}-{ex['id']}",
+                    res["similarity"],
+                    res["rule"],
+                    ex["legal_name"],
+                    "Otomatik Birleştirme",
+                    winner_id,
+                    new_company["legal_name"],
+                    "Kimlik Grafiği",
+                    None,
+                    "merged",
+                ),
+            )
+            return True
+    return False
+
+
+def _enqueue_manual_candidates(db, new_company: Dict[str, Any]) -> int:
+    """LOOP16-36: INSERT'TEN SONRA çağrılır. manual_review / conflict
+    kararları → id'Lİ pending kuyruk satırı (health UI'da insan kararı;
+    LOOP15-35 merge action bu satırlarda gerçek birleştirme yapar).
+    Kayıt başına en fazla 3 aday (kuyruk taşmasını önler)."""
+    fed = 0
+    for ex, res in _scan_dedup_candidates(db, new_company):
+        if res["decision"] not in ("manual_review", "conflict"):
+            continue
+        db.execute(
+            """INSERT OR IGNORE INTO dedup_queue (
+                id, similarity, reason, left_name, left_source, left_company_id,
+                right_name, right_source, right_company_id, status
+            ) VALUES (?,?,?,?,?,?,?,?,?, 'pending')""",
+            (
+                f"dq-{new_company['id']}-{ex['id']}",
+                res["similarity"],
+                res["rule"],
+                ex["legal_name"],
+                "Kimlik Grafiği",
+                ex["id"],
+                new_company["legal_name"],
+                "Kimlik Grafiği",
+                new_company["id"],
+            ),
+        )
+        fed += 1
+        if fed >= 3:
+            break
+    return fed
+
+
 def save_crawled_record(c: Dict[str, Any], country: str, industry: str, job_id: str, i: int, target_limit: int, source_counts: Dict[str, int]) -> None:
     cid = c["id"]
     # HUKUKİ GATE (REVIEWER): source_evidence izi olmayan kayıt veritabanına giremez.
@@ -240,6 +359,11 @@ def save_crawled_record(c: Dict[str, Any], country: str, industry: str, job_id: 
         raise ValueError(f"source_evidence izi olmayan kayıt reddedildi: {cid}")
     with DB_WRITE_LOCK:
         with connect() as db:
+            # LOOP16-36: INSERT'TEN ÖNCE dedup ön-uçuşu — merge_auto kararı varsa
+            # kayıt HİÇ yazılmaz (INSERT OR REPLACE + UNIQUE vkn/domain, mevcut
+            # winner'ı sessizce silip değiştirir; veri kaybı koruması)
+            if _dedup_preflight(db, c):
+                return
             db.execute(
                 """INSERT OR REPLACE INTO companies (
                     id, vkn, mersis_no, legal_name, short_name, normalized_name, domain,
@@ -282,6 +406,8 @@ def save_crawled_record(c: Dict[str, Any], country: str, industry: str, job_id: 
                     ) VALUES (?,?,?,?,?,?)""",
                     (f"sig-{cid}-{uuid.uuid4().hex[:4]}", cid, sig["type"], sig["label"], sig["detail"], sig["date"])
                 )
+            # LOOP16-36: kimlik grafiği dedup taraması — aynı işlem (transaction) içinde
+            _enqueue_manual_candidates(db, c)
             db.execute(
                 """UPDATE crawler_jobs SET
                     crawled_count = ?, new_count = ?, source_breakdown_json = ?, message = ?

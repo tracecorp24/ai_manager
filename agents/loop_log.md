@@ -680,3 +680,32 @@ province, right_source) — test seed'i tasma kurallarina ucmali.
 
 **Tur 21 gate:** pytest 140 passed | drift exit 0 | IYS exit 0 (12/12) |
 backup+quick_check OK (retention aktif) | DOM 161/161 + VISUAL %0.000 | health true
+
+
+---
+
+## TUR 22 - 2026-11-30 (LOOP16-36: dedup preflight — kuyruğu id'li besleme + veri kaybı koruması)
+
+**TUR 21 CI:** run 46487537042 -> success, deploy-gate 'Release gate passed'.
+ON ardısik gercek CI kosumu yesili.
+
+**CODER/TESTER - LOOP16-36 (2 revizyonluk ogrenme turu):**
+- Ilk tasarim (INSERT sonra tara) testlerde sessizce patladi: merged_into
+  None, kuyruk bos. Debug print'li tur kok nedeni buldu:
+  *** INSERT OR REPLACE + vkn UNIQUE kisti, ayni VKN'li mevcut sirketi
+  SESSIZCE SILIP yerine geciyordu — scan 0 satir gorebiliyordu cunku
+  aday zaten silinmisti. CIKARIM: latent veri kaybi riski (domain icin de
+  gecerli). Yeni mimari ile bu yol kapatildi (preflight).
+- Yeni mimari: _scan_dedup_candidates (ortak tarayici) +
+  _dedup_preflight (INSERT ONCESI; merge_auto/strong -> kayit HIC
+  yazilmaz, winner korunur, 'merged' denetim satiri winner id'li) +
+  _enqueue_manual_candidates (INSERT SONRASI; manual_review/conflict ->
+  id'li pending satir — LOOP15-35 merge'inin gercek tuketicisi)
+- Winner politikasi: onceki kayit (kanit gecmisi eski/zengin); zaten
+  birlesmis kayda denk gelen aday dogrudan winner'a yonlendirilir
+- 6 test (146/146 tam paket): VKN-discard, fuzzy-pending, ilgisiz,
+  VKN-conflict, domain-winner, uctan-uca worker (butun runtime kuyruk
+  satirlari id'li — id'siz satiralmasin invariant)
+
+**Tur 22 gate:** pytest 146 passed | drift exit 0 | IYS exit 0 (12/12) |
+backup+quick_check OK (retention aktif) | DOM 161/161 + VISUAL %0.000 | health true
