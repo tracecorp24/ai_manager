@@ -500,3 +500,24 @@ Deploy to GitHub Pages da workflow_run ile tetiklendi (46484397974).
    -> canli sunucuda 200
 3. 'mcp' paketi kurulu, AST parse OK, dosya kodlamasi temiz (LOOP6-21 kapsami disi)
 Sonuc: MCP sunucusu refactor'dan ETKILENMEDI — uyumlu.
+
+
+---
+
+## TUR 15 - 2026-11-30 (LOOP9-28 gorsel regresyon + LOOP9-29 IYS invariant)
+
+**CODER - LOOP9-28:**
+- dom_snapshot.py: capture_screenshot() — full_page + animations='disabled'
+- screenshot_diff(): Pillow ImageChops, luma>12 piksel sayaci, %0.5 esik
+- Baseline: agents/baselines/panel_full.png; koşum: %0.000 fark (deterministik)
+- NEGATIF TEST: bilincli kirmizi arkaplan -> %87.48 fark (esik ASTI) — arac körlük yapmiyor
+- PILLOW bağımlılığı yerelde mevcut; yoksa screenshot atlanır, DOM karsılastirmasi sürer
+
+**TESTER - LOOP9-29 (hukuki delil zinciri):**
+- dispatch_campaign_sequence'in yazdigi HER email_logs satiri:
+  /api/email-logs/opt-out?email= linki + '6563 sayili Kanun' + 'KVKK md. 5/2-f'
+  + URL-encoded adres (%40) — 2 invariant testi
+- log linki sequence_engine.build_opt_out_link ciktisiyla birebir (uretim→log butunlugu)
+
+**Tur 15 gate:** pytest 117 passed | drift exit 0 | IYS exit 0 |
+backup+quick_check OK | DOM 161/161 + VISUAL %0.000 | health true

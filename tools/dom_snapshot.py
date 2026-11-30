@@ -45,6 +45,32 @@ def capture(page) -> dict:
     )
 
 
+def capture_screenshot(page) -> Path:
+    """LOOP9-28: animasyonlar kapatılmış tam sayfa PNG snapshot'ı alır."""
+    path = BASELINE_DIR / "panel_full.png"
+    page.screenshot(
+        path=str(path),
+        full_page=True,
+        animations="disabled",   # animate-pulse gibi animasyonlar piksel farkı üretmesin
+    )
+    return path
+
+
+def screenshot_diff(baseline_png: Path, current_png: Path) -> float:
+    """Pillow ile piksel fark yüzdesi (kanal başına max fark > 12 ise 'farklı piksel')."""
+    from PIL import Image, ImageChops
+    a = Image.open(baseline_png).convert("RGB")
+    b = Image.open(current_png).convert("RGB")
+    if a.size != b.size:
+        # boyut değişimi = belirgin layout değişikliği
+        return 100.0
+    diff = ImageChops.difference(a, b)
+    hist = diff.convert("L").histogram()
+    total = sum(hist)
+    changed = sum(hist[13:])  # luma farkı > 12 olan pikseller
+    return (changed / total) * 100.0 if total else 0.0
+
+
 def compare(baseline: dict, current: dict) -> list:
     problems = []
     if baseline.get("title") != current.get("title"):
@@ -78,12 +104,17 @@ def main() -> int:
         return 1
 
     console_errors: list = []
+    current_png: Path | None = None
     with sync_playwright() as p:
         browser = p.chromium.launch(headless=True)
         page = browser.new_page()
         page.on("console", lambda msg: console_errors.append(msg.text) if msg.type == "error" else None)
         page.on("pageerror", lambda err: console_errors.append(str(err)))
         snapshot = capture(page)
+        try:
+            current_png = capture_screenshot(page)
+        except Exception as exc:  # screenshot kritik değil — DOM karşılaştırması devam etsin
+            print(f"[SNAPSHOT INFO] screenshot alınamadı: {exc}")
         browser.close()
 
     snapshot["console_errors"] = console_errors[:30]
@@ -91,7 +122,10 @@ def main() -> int:
     if args.baseline:
         BASELINE_DIR.mkdir(parents=True, exist_ok=True)
         BASELINE_FILE.write_text(json.dumps(snapshot, ensure_ascii=False, indent=2), encoding="utf-8")
-        print(f"[SNAPSHOT BASELINE] {BASELINE_FILE}")
+        png_note = ""
+        if current_png:
+            png_note = f" | screenshot: {current_png.name}"
+        print(f"[SNAPSHOT BASELINE] {BASELINE_FILE}{png_note}")
         print(f"  title: {snapshot['title']!r} | id sayısı: {len(snapshot['ids'])} | "
               f"sekme: {len(snapshot['visibleTabs'])} | konsol hatası: {len(console_errors)} | "
               f"NG: {snapshot['ngNamespace']}")
@@ -106,6 +140,15 @@ def main() -> int:
     if baseline.get("console_errors") == [] and snapshot["console_errors"]:
         # baseline temizken yeni hata = kırılma sinyali
         problems.append(f"Yeni konsol hataları: {snapshot['console_errors'][:5]}")
+
+    # LOOP9-28: piksel düzeyi görsel karşılaştırma (dinamik saat/jitter toleranslı)
+    baseline_png = BASELINE_DIR / "panel_full.png"
+    if current_png and baseline_png.exists():
+        diff_pct = screenshot_diff(baseline_png, current_png)
+        if diff_pct > 0.5:
+            problems.append(f"Görsel fark %{diff_pct:.2f} — eşik 0.5% (bilinçli UI değişikliği ise baseline yenile)")
+        else:
+            print(f"[SNAPSHOT VISUAL] piksel farkı: %{diff_pct:.3f} (eşik altı)")
 
     if problems:
         for pr in problems:

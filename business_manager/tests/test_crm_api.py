@@ -85,6 +85,35 @@ class TestDispatchCampaignSequence:
             crm_api.dispatch_campaign_sequence(seeded_campaign, "camp-1", None, [], False, "127.0.0.1", 8765)
 
 
+class TestIysFooterInvariant:
+    """LOOP9-29: İYS/ROKS invariant — email_logs'a yazılan HER gövde ret linki
+    ve hukuki footer taşımak ZORUNDA (kod seviyesinde delil)."""
+
+    def test_every_dispatched_log_has_optout_link_and_footer(self, seeded_campaign):
+        db = seeded_campaign
+        result = crm_api.dispatch_campaign_sequence(db, "camp-1", None, ["cmp-1"], False, "127.0.0.1", 8765)
+        logs = db.execute("SELECT rendered_body, recipient_email FROM email_logs").fetchall()
+        assert len(logs) >= 1
+        for log in logs:
+            body = log["rendered_body"]
+            # 1. Ret linki mevcut ve doğru uç noktaya işaret ediyor
+            assert "/api/email-logs/opt-out?email=" in body
+            # 2. Hukuki dayanak metni
+            assert "6563 sayılı Kanun" in body
+            assert "KVKK md. 5/2-f" in body
+            # 3. Link tıklanabilir biçimde URL-encoded adres taşıyor
+            assert "info%40cmp-1.com.tr" in body  # @ => %40
+
+    def test_dispatch_log_body_links_to_unsubscribe_flow(self, seeded_campaign):
+        db = seeded_campaign
+        crm_api.dispatch_campaign_sequence(db, "camp-1", None, ["cmp-1"], False, "127.0.0.1", 8765)
+        # log'a yazılan link, sequence_engine'ın üreteceği link ile BİREBİR aynı olmalı
+        from sequence_engine import build_opt_out_link
+        expected = build_opt_out_link("127.0.0.1", 8765, "info@cmp-1.com.tr", "cmp-1")
+        log = db.execute("SELECT rendered_body FROM email_logs LIMIT 1").fetchone()
+        assert expected in log["rendered_body"]
+
+
 class TestConsentWhitelist:
     def test_sanitize_defaults_and_invalids(self):
         from crm_api import sanitize_consent_status

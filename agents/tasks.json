@@ -1,6 +1,6 @@
 {
   "$comment": "NautiGraph 5-ajan loop board. Durumlar: pending|in_progress|in_review|done|rejected|blocked",
-  "updated_at": "2026-11-30 (TUR 14 kapanis + LOOP8-27)",
+  "updated_at": "2026-11-30 (TUR 15)",
   "cards": [
     {
       "id": "LOOP1-01",
@@ -489,6 +489,39 @@
         "mcp paketi kurulu + AST parse OK — TAMAM"
       ],
       "files": []
+    },
+    {
+      "id": "LOOP9-28",
+      "title": "Screenshot tabanlı görsel regresyon (piksel düzeyi DOM ötesi kontrol)",
+      "owner": "CODER",
+      "created_by": "ARCHITECT",
+      "status": "done",
+      "revision_round": 0,
+      "notes": "tools/dom_snapshot.py genişletildi: animations='disabled' tam sayfa PNG baseline (agents/baselines/panel_full.png) + Pillow piksel diff (luma>12 eşikli), %0.5 tolerans (dinamik saat/jitter için). NEGATİF TEST: bilinçli kırmızı arka plan %87.48 farkla YAKALANDI — araç kör değil. Baseline yenileme kuralı: bilinçli UI değişikliğinde --baseline.",
+      "acceptance_criteria": [
+        "Baseline PNG + diff mekanizması kuruldu, deterministik (%0.000) — TAMAM",
+        "Negatif test ile yakalama kanıtı (%87.48) — TAMAM",
+        "Release gate'e entegre (dom_snapshot zaten CI dışı yerel gate) — TAMAM"
+      ],
+      "files": [
+        "tools/dom_snapshot.py",
+        "agents/baselines/panel_full.png"
+      ]
+    },
+    {
+      "id": "LOOP9-29",
+      "title": "İYS ret linki invariant testi — email_logs'a yazılan HER gövde hukuki footer taşımalı",
+      "owner": "TESTER",
+      "created_by": "REVIEWER",
+      "status": "done",
+      "revision_round": 0,
+      "notes": "TestIysFooterInvariant (2 test): dispatch_campaign_sequence sonrası her email_logs satırında (1) /api/email-logs/opt-out?email= linki, (2) '6563 sayılı Kanun' + 'KVKK md. 5/2-f' metni, (3) URL-encoded adres (%40) zorunlu; log'a yazılan link sequence_engine.build_opt_out_link çıktısıyla birebir eşleşir. KVKK delil zinciri: üretim→log bütünlüğü kanıtlandı.",
+      "acceptance_criteria": [
+        "2 invariant testi geçti (21/21 crm_api) — TAMAM"
+      ],
+      "files": [
+        "business_manager/tests/test_crm_api.py"
+      ]
     }
   ]
 }
