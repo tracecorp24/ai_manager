@@ -1,6 +1,6 @@
 {
   "$comment": "NautiGraph 5-ajan loop board. Durumlar: pending|in_progress|in_review|done|rejected|blocked",
-  "updated_at": "2026-11-30 (TUR 23)",
+  "updated_at": "2026-11-30 (TUR 24)",
   "cards": [
     {
       "id": "LOOP1-01",
@@ -671,6 +671,40 @@
       ],
       "files": [
         "business_manager/tests/test_frontend_panel.py"
+      ]
+    },
+    {
+      "id": "LOOP18-38",
+      "title": "UNIQUE sert-anahtar çakışma son savunması (mersis/domain sessiz-silme riskinin tam kapanışı)",
+      "owner": "CODER",
+      "created_by": "REVIEWER",
+      "status": "done",
+      "revision_round": 0,
+      "notes": "LOOP16-36 preflight benzerlik yolunu kapattı; ama mersis_no (ve düşük benzerlikli birebir domain) INSERT'e sızıp INSERT OR REPLACE ile MEVCUT KAYDI SESSİZCE SİLEBİLİRDİ. _hard_key_collision_guard: vkn/mersis_no/domain sert çakışmada yeni kayıt YAZILMAZ + id'li 'conflict' kuyruk satırı (insan kararı). 3 test: mersis koruma, birebir domain koruma, temiz geçiş (duvar değil, kapı).",
+      "acceptance_criteria": [
+        "3 test geçti — TAMAM",
+        "INSERT OR REPLACE'in TÜM sessiz-silme yolları kapandı (vkn→LOOP16-36, mersis/domain→LOOP18-38) — TAMAM"
+      ],
+      "files": [
+        "business_manager/crawler_worker.py",
+        "business_manager/tests/test_hard_key_guard.py"
+      ]
+    },
+    {
+      "id": "LOOP18-39",
+      "title": "SMTP ayar uçları güvenlik/kalıcılık testleri + dispatch ağ-izolasyonu (dry-run)",
+      "owner": "TESTER",
+      "created_by": "ARCHITECT",
+      "status": "done",
+      "revision_round": 1,
+      "revision_notes": "7 test: (1) GET smtp_pass ASLA plaintext değil ('********' maskeli — jsondump'ta plaintext aranır), (2) POST→GET roundtrip kalıcılığı, (3) UI'nin geri gönderdiği '********' maskesi GERÇEK şifreyi ezmiyor (DB'den doğrulandı), (4) şifresiz davranış belgelendi (anahtar gelmez/boş), (5-7) dispatch dry-run: sandbox modunda send_real_smtp=True bile ağa çıkmaz ('Sandbox' relay), live+onaysız → relay, live+onaylı → smtplib gerçekten denenir (mock ConnectionRefused — relay'e DÜŞMEMESİ kanıtlandı). Gerçek SMTP bağlantısı ASLA kurulmadı.",
+      "acceptance_criteria": [
+        "7 test geçti (10/10 dosya) — TAMAM",
+        "Şifre plaintext sızma yolu kapalı (mask + skip-update) — TAMAM",
+        "Dispatch'in ağ davranışı 3 modda kanıtlandı — TAMAM"
+      ],
+      "files": [
+        "business_manager/tests/test_smtp_settings_http.py"
       ]
     }
   ]

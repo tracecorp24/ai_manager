@@ -351,6 +351,55 @@ def _enqueue_manual_candidates(db, new_company: Dict[str, Any]) -> int:
     return fed
 
 
+def _hard_key_collision_guard(db, new_company: Dict[str, Any]) -> bool:
+    """LOOP18-38: UNIQUE anahtar çakışmasının SON savunma hattı (INSERT öncesi).
+
+    _dedup_preflight benzerlik/VKN/domain-kökü üzerinden karar verir; ama
+    mersis_no ve birebir domain çakışmaları düşük benzerlikle sızabilir —
+    ve INSERT OR REPLACE, UNIQUE kısıtı çakışmasında MEVCUT KAYDI SESSİZCE
+    SİLİP YERİNE GEÇER (veri kaybı; vkn vakası LOOP16-36'da kanıtlandı).
+
+    Kural: vkn/mersis_no/domain'dan HERHANGİ birinde farklı id'li kayıt
+    çakışıyorsa yeni kayıt YAZILMAZ; id'Lİ 'conflict' kuyruk satırı yazılır
+    (insan kararı). True döner → çağıran INSERT'i atlar.
+    """
+    cid = new_company["id"]
+    vkn = (new_company.get("vkn") or "").strip() or None
+    mersis = (new_company.get("mersis_no") or "").strip() or None
+    domain = (new_company.get("domain") or "").strip() or None
+
+    clash = db.execute(
+        """SELECT id, legal_name FROM companies
+           WHERE id != ? AND (
+             (vkn IS NOT NULL AND vkn = ?)
+             OR (mersis_no IS NOT NULL AND mersis_no = ?)
+             OR (domain IS NOT NULL AND domain = ?)
+           ) LIMIT 1""",
+        (cid, vkn, mersis, domain),
+    ).fetchone()
+    if clash is None:
+        return False
+
+    db.execute(
+        """INSERT OR IGNORE INTO dedup_queue (
+            id, similarity, reason, left_name, left_source, left_company_id,
+            right_name, right_source, right_company_id, status
+        ) VALUES (?,?,?,?,?,?,?,?,?, 'pending')""",
+        (
+            f"dq-clash-{cid}",
+            1.0,
+            f"UNIQUE anahtar çakışması ({clash['id']}) — yazım engellendi",
+            clash["legal_name"],
+            "Sert Anahtar Koruması",
+            clash["id"],
+            new_company["legal_name"],
+            "Kimlik Grafiği",
+            None,   # yeni kayıt yazılmadı — id'si yok
+        ),
+    )
+    return True
+
+
 def save_crawled_record(c: Dict[str, Any], country: str, industry: str, job_id: str, i: int, target_limit: int, source_counts: Dict[str, int]) -> None:
     cid = c["id"]
     # HUKUKİ GATE (REVIEWER): source_evidence izi olmayan kayıt veritabanına giremez.
@@ -363,6 +412,9 @@ def save_crawled_record(c: Dict[str, Any], country: str, industry: str, job_id: 
             # kayıt HİÇ yazılmaz (INSERT OR REPLACE + UNIQUE vkn/domain, mevcut
             # winner'ı sessizce silip değiştirir; veri kaybı koruması)
             if _dedup_preflight(db, c):
+                return
+            # LOOP18-38: UNIQUE sert-anahtar çakışma son savunması (mersis vb.)
+            if _hard_key_collision_guard(db, c):
                 return
             db.execute(
                 """INSERT OR REPLACE INTO companies (

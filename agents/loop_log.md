@@ -736,3 +736,29 @@ ON BIR ardısık gercek CI kosumu yesili.
 
 **Tur 23 gate:** pytest 150 passed | drift exit 0 | IYS exit 0 (12/12) |
 backup+quick_check OK (retention aktif) | DOM 161/161 + VISUAL %0.000 | health true
+
+
+---
+
+## TUR 24 - 2026-11-30 (LOOP18-38 sert-anahtar guard + LOOP18-39 SMTP dry-run)
+
+**TUR 23 CI:** run 46489851310 -> success, deploy-gate 'Release gate passed'.
+ON IKI ardısik gercek CI kosumu yesili.
+
+**CODER - LOOP18-38 (veri kaybı savunmasının son hattı):**
+- LOOP16-36 vkn yolunu kapattı; kalan risk: mersis_no + birebir domain,
+  düşük benzerlikle INSERT'e sızıp INSERT OR REPLACE ile mevcut kaydı
+  SİLİYORDU. _hard_key_collision_guard: sert çakışmada yazım YOK +
+  id'li 'conflict' kuyruk satırı. 3 test (koruma, koruma, temiz geçiş).
+
+**TESTER - LOOP18-39 (SMTP güvenlik + ağ izolasyonu):**
+- GET smtp_pass: ASLA plaintext değil (jsondump'ta gerçek şifre aranır)
+- '********' maskesi gerçek şifreyi EZMİYOR (DB'den kanıt)
+- dispatch dry-run x3: sandbox relay (ağ YOK), live+onaysız relay,
+  live+onaylı → smtplib DENENİR (mock ConnectionRefused ile relay'e
+  düşmediği kanıtlandı). Gerçek bağlantı hiç kurulmadı.
+- Revizyon bulgusu: seeded_campaign fixture'ı test_crm_api'ye özeldi →
+  yerel kopya; şifresiz GET anahtar hiç döndürmüyor → davranış belgelendi.
+
+**Tur 24 gate:** pytest 160 passed | drift exit 0 | IYS exit 0 (12/12) |
+backup+quick_check OK (retention aktif) | DOM 161/161 + VISUAL %0.000 | health true
