@@ -479,3 +479,24 @@ Dogrulama: push sonrasi CI (in_progress — sonraki turda kapatilir).
 
 **Tur 14 gate:** pytest 115 passed | drift exit 0 | IYS exit 0 |
 backup+quick_check OK | DOM 161/161 | health true
+
+
+---
+
+## TUR 14 KAPANIS + LOOP8-27 (mcp_server uyum kontrolu)
+
+**CI kaniti (LOOP8-26 kapanis):** run 46484247847 yeni action surumleriyle
+success — Node 20 deprecation annotation'u bu kosumda ORTADAN KALKTI
+(onceki kosumlarda vardi). checkout@v7 / setup-python@v7 / cache@v6 /
+upload-pages-artifact@v5 / configure-pages@v6 / deploy-pages@v5 dogrulandi.
+
+**LOOP7-24'un gercek kosum kaniti:** Deploy to Cloudflare Pages workflow_run
+trigger ile ilk kez kosup success (46484165553) — deploy artik test gate'ini bekliyor.
+Deploy to GitHub Pages da workflow_run ile tetiklendi (46484397974).
+
+**LOOP8-27 (TUR 4'ten bekleyen kart) — mcp_server.py uyumu:**
+1. Import zinciri: app/server'a bagimlilik YOK (self-contained sqlite+HTTP)
+2. Endpoint uyumu 4/4: crawler/status, queue/start-parallel, stop, queue/run-job
+   -> canli sunucuda 200
+3. 'mcp' paketi kurulu, AST parse OK, dosya kodlamasi temiz (LOOP6-21 kapsami disi)
+Sonuc: MCP sunucusu refactor'dan ETKILENMEDI — uyumlu.

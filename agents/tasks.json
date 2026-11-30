@@ -1,6 +1,6 @@
 {
   "$comment": "NautiGraph 5-ajan loop board. Durumlar: pending|in_progress|in_review|done|rejected|blocked",
-  "updated_at": "2026-11-30 (TUR 14)",
+  "updated_at": "2026-11-30 (TUR 14 kapanis + LOOP8-27)",
   "cards": [
     {
       "id": "LOOP1-01",
@@ -461,18 +461,34 @@
       "title": "GitHub Actions sürüm güncellemeleri (Node 20 deprecation)",
       "owner": "OPS",
       "created_by": "REVIEWER",
-      "status": "in_progress",
+      "status": "done",
       "revision_round": 0,
-      "notes": "gh api ile LATEST doğrulandı: checkout v7.0.1, setup-python v7.1.0, cache v6.1.0, upload-pages-artifact v5.0.0, configure-pages v6.0.0, deploy-pages v5.0.1, wrangler-action v4.1.3 (güncel). 3 workflow güncellendi, YAML parse OK; gerçek doğrulama push sonrası CI koşumu.",
+      "notes": "gh api ile LATEST doğrulandı: checkout v7.0.1, setup-python v7.1.0, cache v6.1.0, upload-pages-artifact v5.0.0, configure-pages v6.0.0, deploy-pages v5.0.1, wrangler-action v4.1.3 (güncel). 3 workflow güncellendi, YAML parse OK; gerçek doğrulama push sonrası CI koşumu. || CI KANITI: run 46484247847 yeni surumlerle success — ve Node 20 deprecation ANNOTATION'u bu kosumda KAYBOLDU (onceki kosumlarda vardi). Butun adimlar yesil: checkout@v7, setup-python@v7, cache@v6, playwright kurulum, pytest, drift, IYS, backup, frontend check x6, envanter.",
       "acceptance_criteria": [
         "3 workflow'da tüm action'lar Node-24-native sürümlere güncellendi — yapildi",
-        "Push sonrasi CI koşumu sürümleri dogrular — bekliyor"
+        "Push sonrasi CI koşumu sürümleri dogrular — bekliyor",
+        "CI koşumu yeni sürümlerle success + deprecation uyarısı yok — TAMAM"
       ],
       "files": [
         ".github/workflows/tests.yml",
         ".github/workflows/github-pages.yml",
         ".github/workflows/deploy.yml"
       ]
+    },
+    {
+      "id": "LOOP8-27",
+      "title": "mcp_server.py'nin yeni modüler mimariyle uyum kontrolü (TUR 4'ten bekleyen kart)",
+      "owner": "TESTER",
+      "created_by": "ARCHITECT",
+      "status": "done",
+      "revision_round": 0,
+      "notes": "Bulgular: (1) mcp_server app/server'dan import ETMIYOR — self-contained (dogrudan sqlite + API_BASE HTTP), refactoring'den etkilenmez. (2) Kullandigi tum endpointler yeni server'da mevcut: /api/crawler/status (L121), /api/crawler/queue/start-parallel, /api/crawler/stop, /api/crawler/queue/run-job (L462) — canli sunucuda 200. (3) 'mcp' paketi kurulu, import OK. (4) Dosya kodlamasi temiz (0 box-drawing, 0 latin-1 belirti — LOOP6-21 kapsamina girmemis). AST parse OK.",
+      "acceptance_criteria": [
+        "Import zinciri: mcp_server -> app/server bagimliligi YOK — TAMAM",
+        "Endpoint uyumu: 4/4 MCP endpoint'i canli sunucuda yanit veriyor — TAMAM",
+        "mcp paketi kurulu + AST parse OK — TAMAM"
+      ],
+      "files": []
     }
   ]
 }
