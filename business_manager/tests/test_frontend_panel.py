@@ -135,3 +135,44 @@ class TestPanelModules:
     def test_no_page_errors_after_boot(self, panel_page):
         page, errors = panel_page
         assert errors == [], f"Sayfa JS hataları: {errors}"
+
+
+@pytest.mark.skipif(not CHROMIUM_OK, reason="Playwright chromium kurulu değil")
+class TestPanelUiFlows:
+    """LOOP5-15: kullanıcı etkileşim akışları — drawer & crawler modal."""
+
+    def test_open_drawer_populates_fields_from_rest_data(self, panel_page):
+        page, errors = panel_page
+        page.evaluate("openDrawer('cmp-fe')")
+        assert page.evaluate(
+            "!document.getElementById('company-drawer').classList.contains('hidden')"
+        )
+        name = page.evaluate("document.getElementById('drawer-legal-name').textContent")
+        badge = page.evaluate("document.getElementById('drawer-nace-badge').textContent")
+        assert "Frontend Test A.Ş." in name
+        assert "NACE 30.12" in badge
+        page.evaluate("closeDrawer()")
+        assert page.evaluate(
+            "document.getElementById('company-drawer').classList.contains('hidden')"
+        )
+
+    def test_open_drawer_unknown_company_is_noop(self, panel_page):
+        """Bilinmeyen id: çökmemeli, drawer kapalı kalmalı (kullanıcı deneyimi)."""
+        page, errors = panel_page
+        page.evaluate("openDrawer('cmp-yok')")
+        assert page.evaluate(
+            "document.getElementById('company-drawer').classList.contains('hidden')"
+        )
+        assert errors == []
+
+    def test_crawler_modal_open_close(self, panel_page):
+        page, errors = panel_page
+        page.evaluate("openCrawlerModal()")
+        assert page.evaluate(
+            "!document.getElementById('crawler-modal').classList.contains('hidden')"
+        )
+        page.evaluate("closeCrawlerModal()")
+        assert page.evaluate(
+            "document.getElementById('crawler-modal').classList.contains('hidden')"
+        )
+        assert errors == []

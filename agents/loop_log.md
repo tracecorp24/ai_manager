@@ -349,3 +349,41 @@ backup+quick_check OK | DOM 161/161 | health true
 
 **Not:** Gerçek CI kosumu GitHub Actions tarafinda olacak; yerel politika
 dogrulamasi + YAML parse testi kanit olarak birakildi.
+
+
+---
+
+## TUR 11 - 2026-11-30 (LOOP5-15 UI testleri + LOOP5-16 API_BASE bug fixi + LOOP5-17 canli restart)
+
+**TESTER - bulgu zinciri (yine gercek tarayici konustu):**
+Drawer testi basarisizdi -> tarayici API istekleri EFEMERAL porta degil 8765'e
+gidiyordu -> kok neden: panel.js API_BASE port-hardcode:
+    origin.includes('8765') ? origin : 'http://127.0.0.1:8765'
+Bu yalnizca test sorunu DEGILDI: Cloudflare Pages'e deploy edilen panel
+ziyaretcinin KENDI localhost'una istek atacakti (tamamen bozuk deploy).
+
+**CODER - LOOP5-16 fix:**
+    API_BASE = http origin ? same-origin : 'http://127.0.0.1:8765' (yalnizca file://)
+Davranis analizi: canli panel (8765) icin sonuc ayni; DOM snapshot 161/161;
+node --check OK; sembol envanteri 52 fn kayipsiz.
+
+**TESTER - LOOP5-15 (9/9 frontend testi):**
+- openDrawer('cmp-fe') alanlari dolduruyor (legal name + NACE badge), closeDrawer gizliyor
+- openDrawer('cmp-yok') noop — cokmez (kullanici deneyimi)
+- openCrawlerModal/closeCrawlerModal modal gorunurlugunu yonetiyor
+Izolasyon kaniti: fix sonrasi drawer testi EFEMERAL izole DB'den cmp-fe'yi buluyor.
+
+**OPS - LOOP5-17 (kullanici gorunur deger: panel artik yeni kodu calistiriyor):**
+1. backup_db.py -> business_manager_20261130_211343.db (1212.0 KB)
+2. Eski instance: PID 41100, 20:51 baslamis (monolith donemi) -> Stop-Process
+3. python app.py (arka plan) -> check_health: {"healthy": true}
+4. KANIT yeni kod yuklu: POST /api/contacts/opt-out -> 400 (eski kodda 404 olurdu)
+5. Veri butunlugu: GET /api/companies -> 200, 278 firma
+6. DOM snapshot: 161/161 id, 0 konsol hatasi
+
+**Tur 11 gate:** pytest 102 passed | drift exit 0 | IYS exit 0 | backup OK |
+health true | DOM 161/161
+
+**LOOP5-18 (Supabase push) BLOCKED — kullanici girisi gerekiyor:**
+Postgres credentials/access token yok; 004 migration ya SUPABASE_ACCESS_TOKEN
+ile `supabase migration push` ya da dashboard SQL editor ile uygulanmali.

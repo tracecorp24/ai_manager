@@ -1,6 +1,6 @@
 {
   "$comment": "NautiGraph 5-ajan loop board. Durumlar: pending|in_progress|in_review|done|rejected|blocked",
-  "updated_at": "2026-11-30 (TUR 9)",
+  "updated_at": "2026-11-30 (TUR 11)",
   "cards": [
     {
       "id": "LOOP1-01",
@@ -279,6 +279,67 @@
       "files": [
         ".github/workflows/tests.yml"
       ]
+    },
+    {
+      "id": "LOOP5-15",
+      "title": "Crawler modal + firma drawer akışlarının gerçek tarayıcı testleri",
+      "owner": "CODER",
+      "created_by": "ARCHITECT",
+      "status": "done",
+      "revision_round": 0,
+      "notes": "TestPanelUiFlows: openDrawer alan doldurma + closeDrawer, bilinmeyen id noop (çökmez), openCrawlerModal/closeCrawlerModal.",
+      "acceptance_criteria": [
+        "3 yeni UI akış testi gerçek chromium'da geçti — TAMAM"
+      ],
+      "files": [
+        "business_manager/tests/test_frontend_panel.py"
+      ]
+    },
+    {
+      "id": "LOOP5-16",
+      "title": "API_BASE same-origin düzeltmesi (deploy kırığı + test izolasyonu)",
+      "owner": "CODER",
+      "created_by": "TESTER",
+      "status": "done",
+      "revision_round": 0,
+      "revision_notes": "BULGU zinciri: drawer testi başarısız → tarayıcı isteği 8765'e gidiyordu → API_BASE port-hardcode'lu. Deploy edilen panel (CF Pages) ziyaretçinin localhost'una istek atacaktı. Düzeltme: http origin'lerde same-origin, yalnızca file:// yerel fallback. Canlı panel davranışı değişmedi (DOM 161/161).",
+      "acceptance_criteria": [
+        "panel.js API_BASE same-origin + file:// fallback — TAMAM",
+        "node --check + sembol envanteri (52 fn) + DOM snapshot 161/161 — TAMAM",
+        "Frontend testleri izole DB'ye karşı koşuyor (drawer testi cmp-fe buluyor) — TAMAM"
+      ],
+      "files": [
+        "business_manager/frontend/js/panel.js"
+      ]
+    },
+    {
+      "id": "LOOP5-17",
+      "title": "Canlı sunucunun kontrollü restart'ı + yeni modüllerin doğrulanması",
+      "owner": "OPS",
+      "created_by": "ARCHITECT",
+      "status": "done",
+      "revision_round": 0,
+      "notes": "Eski instance 20:51'de başlamıştı (monolith). OPS: backup -> Stop-Process(41100) -> python app.py -> health true -> KANIT: POST /api/contacts/opt-out 400 dönüyor (eski kodda 404 olurdu) -> 278 firma korundu -> DOM snapshot 161/161.",
+      "acceptance_criteria": [
+        "Backup önce alındı — TAMAM",
+        "Yeni instance health true + yeni endpoint aktif — TAMAM",
+        "Canlı veri bütünlüğü (278 firma) + DOM birebir — TAMAM"
+      ],
+      "files": []
+    },
+    {
+      "id": "LOOP5-18",
+      "title": "Supabase 004 migration'ının gerçek projeye uygulanması (push)",
+      "owner": "OPS",
+      "created_by": "ARCHITECT",
+      "status": "blocked",
+      "revision_round": 0,
+      "notes": "BLOCKED — KULLANICI KARARI/GİRİSİ GEREKLİ: Postgres credentials yok (supabase/.temp içinde project ref var ama CLI login/access token yok). supabase migration push için ya SUPABASE_ACCESS_TOKEN ile CLI ya da dashboard SQL editor ile 004_nautigraph_schema.sql çalıştırılmalı.",
+      "acceptance_criteria": [
+        "Kullanıcı credentials sağlar veya dashboard'dan SQL'i kendisi çalıştırır",
+        "Sonrası: check_schema_drift.py Postgres karşılaştırmalı moda yükseltilebilir"
+      ],
+      "files": []
     }
   ]
 }

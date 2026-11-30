@@ -11,7 +11,13 @@
     let activeTab = 'panel';
     let isConnectedToBackend = false;
 
-    const API_BASE = window.location.origin.includes('8765') ? window.location.origin : 'http://127.0.0.1:8765';
+    // API adresi (LOOP5-16 düzeltmesi): panel HERHANGİ bir http origin'den
+    // servis edilse bile kendi origin'ini kullanır (Cloudflare Pages uyumu).
+    // Yalnızca file:// ile açılırsa (masaüstü önizleme) yerel sunucuya düşer.
+    // DAVRANIŞ NOTU: canlı panel (127.0.0.1:8765) için sonuç değişmez — zaten same-origin'di.
+    const API_BASE = window.location.protocol.startsWith('http')
+      ? window.location.origin
+      : 'http://127.0.0.1:8765';
 
     // =========================================================================
     // BA┼ŞLANGI├ç Y├£KLEMES─░ (HYBRID: REST API + LOCAL FALLBACK)
