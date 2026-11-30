@@ -431,14 +431,26 @@
     // =========================================================================
     // CRM KANBAN & FIRSAT MOTORU (BUSINESS MANAGER ENTEGRASYONU)
     // =========================================================================
+    // LOOP14-34: aşama adları id'de HAM kullanılmıyordu ('İletişim Kuruldu'
+    // boşluklu, 'Demo/Keşif' eğik çizgili id → CSS seçicileri kırılıyordu).
+    // Tüm kanban id'leri slug'lı: col-cards-yeni, col-count-iletisim-kuruldu...
+    function kanbanStageId(stage) {
+      const map = { 'ç':'c','Ç':'c','ğ':'g','Ğ':'g','ı':'i','İ':'i','ö':'o','Ö':'o','ş':'s','Ş':'s','ü':'u','Ü':'u' };
+      return String(stage)
+        .replace(/[çÇğĞıİöÖşŞüÜ]/g, ch => map[ch])
+        .toLowerCase()
+        .replace(/[^a-z0-9]+/g, '-')
+        .replace(/^-+|-+$/g, '');
+    }
+
     function renderCRMDeals() {
       const stages = ['Yeni', 'İletişim Kuruldu', 'Demo/Keşif', 'Teklif Verildi', 'Kazanıldı'];
       let totalPipeline = 0;
 
       stages.forEach(stage => {
         const dealsInStage = CRM_DEALS.filter(d => d.stage === stage);
-        const colContainer = document.getElementById(`col-cards-${stage}`);
-        const colCounter = document.getElementById(`col-count-${stage}`);
+        const colContainer = document.getElementById(`col-cards-${kanbanStageId(stage)}`);
+        const colCounter = document.getElementById(`col-count-${kanbanStageId(stage)}`);
 
         if (colCounter) colCounter.textContent = dealsInStage.length;
 

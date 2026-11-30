@@ -1,6 +1,6 @@
 {
   "$comment": "NautiGraph 5-ajan loop board. Durumlar: pending|in_progress|in_review|done|rejected|blocked",
-  "updated_at": "2026-11-30 (TUR 19)",
+  "updated_at": "2026-11-30 (TUR 20)",
   "cards": [
     {
       "id": "LOOP1-01",
@@ -594,6 +594,27 @@
       ],
       "files": [
         "business_manager/tests/test_parallel_worker_smoke.py"
+      ]
+    },
+    {
+      "id": "LOOP14-34",
+      "title": "Boşluklu/egik kanban id teknik borcu — slug'lı id refactor (LOOP11-32 adayı)",
+      "owner": "CODER",
+      "created_by": "REVIEWER",
+      "status": "done",
+      "revision_round": 0,
+      "notes": "TUR 17'de keşfedilen borç giderildi: 'İletişim Kuruldu' (boşluk) ve 'Demo/Keşif' (egik çizgi) id'leri CSS seçicilerini kırıyordu. kanbanStageId() helper'ı (Türkçe fold + non-alnum→dash) eklendi; 10 statik index.html id'si + 2 JS template literal slug'lara çevrildi. GÜVENLİK AĞLARI ÇALIŞTI: node --check OK, DOM snapshot baseline bilinçli yenilendi (161 id korundu — isimler değişti), VISUAL %0.000 (id pikselde görünmez), test_move_back artık DOM API hilesi YOK, düz CSS seçiciyle. Yeni test: slug dönüşüm tablosu 5 aşama + DOM'da boşluklu id taraması.",
+      "acceptance_criteria": [
+        "DOM'da col-* id'lerinde boşluk/egik çizgi 0 (browser'da tarandı) — TAMAM",
+        "kanbanStageId: 5 aşama slug tablosu doğrulandı — TAMAM",
+        "Kanban akış testleri yeni id'lerle 22/22 — TAMAM",
+        "DOM snapshot 161/161 + VISUAL %0.000 (görsel regreso yok) — TAMAM"
+      ],
+      "files": [
+        "business_manager/frontend/index.html",
+        "business_manager/frontend/js/panel.features.js",
+        "business_manager/tests/test_frontend_panel.py",
+        "agents/baselines/dom_snapshot.json"
       ]
     }
   ]

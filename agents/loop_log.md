@@ -623,3 +623,26 @@ backup+quick_check OK (retention aktif) | DOM 161/161 + VISUAL %0.000 | health t
 
 **TUR 19 CI kapanisi:** run 46486427018 (commit b4f54e9) -> success,
 deploy-gate 'Release gate passed'. SEKIZ ardısik gercek CI kosumu yesili.
+
+
+---
+
+## TUR 20 - 2026-11-30 (LOOP14-34: kanban slug id refactor — teknik borc kapanisi)
+
+**TUR 19 CI:** run 46486427018 -> success, deploy-gate 'Release gate passed'.
+SEKIZ ardısik gercek CI kosumu yesili (kapanis commit c60dfc5).
+
+**CODER/REVIEWER - LOOP14-34 (TUR 17 bulgusunun cozumu):**
+- Referans envanteri: 10 statik index.html id + 2 JS template literal (baska yer yok)
+- kanbanStageId(): Turkce fold (İ→i, ş→s, ı→i...) + non-alnum→dash
+  'İletişim Kuruldu'->col-count-iletisim-kuruldu, 'Demo/Keşif'->col-count-demo-kesif
+- Bilinçli UI değişikliği protokolü uygulandı:
+  node --check OK | DOM baseline --baseline ile yenilendi (161 id korunuyor,
+  isimler slug) | VISUAL %0.000 (id pikselde görünmez — görsel regresyon yok)
+- Test güncellemesi: move-back testi artık DOM API hilesiz DÜZ CSS seçici —
+  refactorun kendisinin kanıtı; +1 yeni test (slug tablosu 5 aşama + DOM'da
+  boşluklu/egik id taraması = boş liste)
+- 22/22 frontend testi yesil
+
+**Tur 20 gate:** pytest 134 passed | drift exit 0 | IYS exit 0 (12/12) |
+backup+quick_check OK (retention aktif) | DOM 161/161 + VISUAL %0.000 | health true

@@ -357,18 +357,37 @@ class TestPanelSeedFallback:
 
 @pytest.mark.skipif(not CHROMIUM_OK, reason="Playwright chromium kurulu değil")
 class TestCrmKanban:
-    """LOOP11-31: CRM kanban akışı — select ile aşama değişimi (gerçek PATCH)."""
+    """LOOP11-31 + LOOP14-34: CRM kanban akışı — select ile aşama değişimi
+    (gerçek PATCH). LOOP14-34 sonrası id'ler slug'lı (col-count-yeni vs.);
+    boşluklu/egik çizgili id'ler YOK — CSS seçicileri her aşamada güvenli."""
 
     def test_kanban_columns_and_seed_counts(self, panel_page):
         page, errors = panel_page
         page.evaluate("switchTab('crm')")
         page.evaluate("renderCRMDeals()")
-        yeni_count = page.evaluate("document.getElementById('col-count-Yeni').textContent")
+        yeni_count = page.evaluate("document.getElementById('col-count-yeni').textContent")
         assert int(yeni_count) >= 1  # seed: deal-01 'Yeni' aşamasında
         cards = page.evaluate(
-            "document.querySelectorAll('#col-cards-Yeni .glass-panel').length"
+            "document.querySelectorAll('#col-cards-yeni .glass-panel').length"
         )
         assert cards >= 1
+
+    def test_kanban_stage_ids_are_slugged(self, panel_page):
+        """LOOP14-34: aşama → slug dönüşümü + DOM'da boşluklu/egik id kalmamalı."""
+        page, errors = panel_page
+        cases = page.evaluate(
+            "[['Yeni','yeni'],['İletişim Kuruldu','iletisim-kuruldu'],"
+            "['Demo/Keşif','demo-kesif'],['Teklif Verildi','teklif-verildi'],"
+            "['Kazanıldı','kazanildi']].map(([s, want]) => "
+            "[kanbanStageId(s), want])"
+        )
+        for got, want in cases:
+            assert got == want, f"slug uyusmadi: {got!r} != {want!r}"
+        bad = page.evaluate(
+            "Array.from(document.querySelectorAll('[id^=\"col-\"]'))"
+            ".map(e => e.id).filter(id => /[ /]/.test(id))"
+        )
+        assert bad == []
 
     def test_stage_change_via_select_moves_card(self, panel_page):
         """Kullanıcı kartın aşama select'ini değiştirir → PATCH /api/crm/deals →
@@ -376,27 +395,25 @@ class TestCrmKanban:
         page, errors = panel_page
         page.evaluate("switchTab('crm')")
         page.evaluate("renderCRMDeals()")
-        before = page.evaluate("document.getElementById('col-count-Yeni').textContent")
+        before = page.evaluate("document.getElementById('col-count-yeni').textContent")
         # 'Yeni' sütunundaki ilk kartın select'ini değiştir
-        page.select_option("#col-cards-Yeni select >> nth=0", "İletişim Kuruldu")
+        page.select_option("#col-cards-yeni select >> nth=0", "İletişim Kuruldu")
         page.wait_for_timeout(800)  # PATCH + refetch + rerender otuşu
-        after = page.evaluate("document.getElementById('col-count-Yeni').textContent")
-        moved = page.evaluate("document.getElementById('col-count-İletişim Kuruldu').textContent")
+        after = page.evaluate("document.getElementById('col-count-yeni').textContent")
+        moved = page.evaluate(
+            "document.getElementById('col-count-iletisim-kuruldu').textContent"
+        )
         assert int(after) == int(before) - 1
         assert int(moved) >= 1
 
     def test_move_back_to_yeni(self, panel_page):
         """Geri taşıma da aynı akışla çalışmalı (yeniden yüklendikten sonra).
-        Not: 'İletişim Kuruldu' id'si boşluk içerir → CSS seçici yerine DOM API."""
+        LOOP14-34: slug'lı id sayesinde artık düz CSS seçici yeterli."""
         page, errors = panel_page
         page.evaluate("loadAllData(); switchTab('crm'); renderCRMDeals()")
         page.wait_for_timeout(600)
-        page.evaluate(
-            "(() => { const sel = document.getElementById('col-cards-İletişim Kuruldu')"
-            ".querySelector('select'); sel.value = 'Yeni';"
-            "sel.dispatchEvent(new Event('change')); })()"
-        )
+        page.select_option("#col-cards-iletisim-kuruldu select >> nth=0", "Yeni")
         page.wait_for_timeout(800)
-        yeni = page.evaluate("document.getElementById('col-count-Yeni').textContent")
+        yeni = page.evaluate("document.getElementById('col-count-yeni').textContent")
         assert int(yeni) >= 1
         assert errors == []
