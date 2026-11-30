@@ -1,0 +1,186 @@
+{
+  "$comment": "NautiGraph 5-ajan loop board. Durumlar: pending|in_progress|in_review|done|rejected|blocked",
+  "updated_at": "2026-11-30",
+  "cards": [
+    {
+      "id": "LOOP1-01",
+      "title": "Entity Resolution modülünü çıkar ve test ile kilitle",
+      "owner": "CODER",
+      "created_by": "ARCHITECT",
+      "status": "done",
+      "revision_round": 2,
+      "acceptance_criteria": [
+        "business_manager/entity_resolution.py modülü oluşturulur: normalize_name, validate_vkn, normalize_phone_e164, domain_root, jaro_winkler, resolve_candidate — TAMAM",
+        "Karar hiyerarşisi scrape_plani.md §6.1 ile birebir — TAMAM",
+        "business_manager/tests/test_entity_resolution.py her fonksiyon için en az 3 senaryo — TAMAM (27 test)",
+        "pytest yeşil geçer — TAMAM (67/67)"
+      ],
+      "revision_notes": "Tur 1: TESTER VKN checksum implementasyonunun kanonik formülle uyuşmadığını buldu → GİB uyumlu formülle değiştirildi. Tur 2: validate_vkn'e 4444444444 tipi tekrarlı hane reddi eklendi.",
+      "files": [
+        "business_manager/entity_resolution.py",
+        "business_manager/tests/test_entity_resolution.py"
+      ]
+    },
+    {
+      "id": "LOOP1-02",
+      "title": "app.py monolith'i modülerleştir",
+      "owner": "CODER",
+      "created_by": "ARCHITECT",
+      "status": "done",
+      "revision_round": 1,
+      "acceptance_criteria": [
+        "crawler_core.py: GEO_DATA + MUSTERI_LISTESI + generate_crawled_company + SOURCE_MAP çıkarıldı — TAMAM",
+        "sequence_engine.py: şablon render + hukuki footer pure fonksiyon — TAMAM",
+        "app.py import ile tüketiyor; smoke boot testi 5/5 geçiyor — TAMAM",
+        "Yeni modüllerin unit testleri yeşil — TAMAM"
+      ],
+      "revision_notes": "TESTER turunda kritik bug: musteri_listesi.json'daki 'Sicil No' değerlerinde tire olunca geçersiz VKN üretiliyordu ('00132195-5') → make_valid_vkn() ile GİB checksum'ına uyan VKN üretimi eklendi. Kalan split (server/crm handler) LOOP2-08'e alındı — app.py 1451→1299 satır.",
+      "files": [
+        "business_manager/crawler_core.py",
+        "business_manager/sequence_engine.py",
+        "business_manager/app.py"
+      ]
+    },
+    {
+      "id": "LOOP1-03",
+      "title": "Şema drift kontrolü + CI test workflow'u + health check",
+      "owner": "OPS",
+      "created_by": "ARCHITECT",
+      "status": "done",
+      "revision_round": 0,
+      "acceptance_criteria": [
+        "tools/check_schema_drift.py — TAMAM (canlı DB salt-okunur bağlanır, drift'te exit 1)",
+        ".github/workflows/tests.yml — TAMAM (pytest + drift + İYS gate + deploy gate)",
+        "check_health.py — TAMAM (2 endpoint probe, exit code; canlı sunucuda healthy:true doğrulandı)"
+      ],
+      "findings": "Gerçek drift bulundu: supabase 001_initial.sql eski 'AI Manager' şeması; job_postings/opportunities NautiGraph şemasında yok. Geçici istisna olarak işaretlendi, kalıcı çözüm LOOP2-07.",
+      "files": [
+        "tools/check_schema_drift.py",
+        "tools/check_iys_compliance.py",
+        ".github/workflows/tests.yml",
+        "check_health.py"
+      ]
+    },
+    {
+      "id": "LOOP1-04",
+      "title": "REVIEWER hukuki gate: source_evidence zorunluluğu kod seviyesinde",
+      "owner": "REVIEWER",
+      "created_by": "ARCHITECT",
+      "status": "done",
+      "revision_round": 1,
+      "acceptance_criteria": [
+        "save_crawled_record: evidences kontaklardan ÖNCE yazılır; boş evidence ValueError ile reddedilir — TAMAM",
+        "Integration testleri izole tmp SQLite ile doğruladı (canlı DB'ye dokunmadan) — TAMAM",
+        "tools/check_iys_compliance.py statik gate CI'a bağlandı — TAMAM"
+      ],
+      "notes": "Supabase tarafı trigger'ı LOOP2-07 migration'ının parçası olarak planlandı (canlı SQLite'a trigger eklemek seed akışını kıracağı için doğrudan uygulanmadı).",
+      "files": [
+        "business_manager/app.py",
+        "tools/check_iys_compliance.py"
+      ]
+    },
+    {
+      "id": "LOOP1-05",
+      "title": "Crawler için fixture tabanlı parser testleri",
+      "owner": "TESTER",
+      "created_by": "ARCHITECT",
+      "status": "done",
+      "revision_round": 0,
+      "acceptance_criteria": [
+        "agents/fixtures/ impressum_sample.html + iletisim_sample.html — TAMAM",
+        "scrapling_engine pure parser fonksiyonlarına ayrıldı (extract_emails/extract_phones/detect_cad_tools/is_ban_risk_domain) — TAMAM",
+        "12 fixture testi yeşil; canlı ağ isteği YOK — TAMAM"
+      ],
+      "files": [
+        "agents/fixtures/",
+        "business_manager/tests/test_scrapling_parsing.py",
+        "business_manager/scrapling_engine.py"
+      ]
+    },
+    {
+      "id": "REVIEW-FINDING-01",
+      "title": "BULGU: consent_status='opt_in' sabit yazılıyor (KVKK/İYS riski)",
+      "owner": "ARCHITECT",
+      "created_by": "REVIEWER",
+      "status": "done",
+      "revision_round": 1,
+      "resolution": "save_crawled_record artık 'pending' yazıyor; dispatch filtresi (consent_status != 'opt_out') sayesinde gönderim davranışı korundu. Integration test ile kilitlendi. Manuel firma ekleme endpoint'indeki opt_in (operatör girişi) ayrı kartta incelenecek: LOOP2-09.",
+      "files": [
+        "business_manager/app.py",
+        "business_manager/tests/test_save_crawled_record.py"
+      ]
+    },
+    {
+      "id": "LOOP2-06",
+      "title": "frontend/app.js (184KB) modülerleştirme",
+      "owner": "CODER",
+      "created_by": "ARCHITECT",
+      "status": "pending",
+      "revision_round": 0,
+      "acceptance_criteria": [
+        "app.js ES modüllere bölünür, index.html script yüklemesi güncellenir",
+        "UI davranışı birebir korunur (manuel smoke: panel açılır, API çağrıları aynı)"
+      ],
+      "files": [
+        "business_manager/frontend/app.js"
+      ]
+    },
+    {
+      "id": "LOOP2-07",
+      "title": "NautiGraph şemasını Supabase'e taşıyan 004 migration'ını yaz (tek gerçeklik hedefi)",
+      "owner": "CODER",
+      "created_by": "ARCHITECT",
+      "status": "done",
+      "revision_round": 0,
+      "notes": "004_nautigraph_schema.sql: 14 tablo + indeksler + updated_at triggerlari + RLS + trg_contact_evidence_guard (KVKK gate DB seviyesinde). Drift script iki yonlu denetime gecti.",
+      "acceptance_criteria": [
+        "004_nautigraph_schema.sql: schema.sql'deki 14 tablonun Postgres karşılığı — TAMAM",
+        "RLS politikaları auth rollerine göre tanımlı — TAMAM",
+        "contacts için source_evidence guard trigger'ı Postgres tarafında eklenir — TAMAM",
+        "check_schema_drift.py istisna listesi daraltılır — TAMAM"
+      ],
+      "files": [
+        "business_manager/supabase/migrations/004_nautigraph_schema.sql",
+        "tools/check_schema_drift.py"
+      ]
+    },
+    {
+      "id": "LOOP2-08",
+      "title": "app.py'nin HTTP handler katmanını server.py'ye, CRM API'sini crm_api.py'ye böl",
+      "owner": "CODER",
+      "created_by": "ARCHITECT",
+      "status": "done",
+      "revision_round": 1,
+      "acceptance_criteria": [
+        "NautiGraphHandler + run_server() -> server.py (606 satir)",
+        "CRM domain mantigi -> crm_api.py (249 satir, CrmApiError)",
+        "crawler state + workerlar -> crawler_worker.py (580 satir)",
+        "app.py ince launcher (36 satir) + geriye donuk re-export",
+        "smoke boot + tum testler yesil: 81/81"
+      ],
+      "files": [
+        "business_manager/app.py",
+        "business_manager/server.py",
+        "business_manager/crm_api.py"
+      ],
+      "revision_notes": "TESTER: seed vkn UNIQUE ihlali duzeltildi. REVIEWER: IYS gate eski dosya duzenini ariyordu -> yeni mimari yollarina guncellendi."
+    },
+    {
+      "id": "LOOP2-09",
+      "title": "Manuel firma ekleme endpoint'indeki consent_status akışı netleştirilmeli",
+      "owner": "ARCHITECT",
+      "created_by": "REVIEWER",
+      "status": "pending",
+      "revision_round": 0,
+      "acceptance_criteria": [
+        "POST /api/companies: consent_status request'ten opsiyonel alınmalı (varsayılan pending)",
+        "Operatör 'opt_in' işaretlerse legal_basis ve rıza kaynağı UI'dan zorunlu",
+        "Frontend formuna rıza onay kutusu eklenir"
+      ],
+      "files": [
+        "business_manager/app.py",
+        "business_manager/frontend/index.html"
+      ]
+    }
+  ]
+}

@@ -1,0 +1,43 @@
+name: Tests and Compliance Gates
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: business_manager
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Install test dependencies
+        run: pip install pytest
+
+      - name: Unit tests (entity resolution, crawler core, sequence engine)
+        run: python -m pytest tests/ -v
+
+      - name: Schema drift check
+        run: python ../tools/check_schema_drift.py
+
+      - name: KVKK / İYS / ROKS static compliance gate
+        run: python ../tools/check_iys_compliance.py
+
+      - name: Database backup gate (canlı DB varsa yedekle + doğrula)
+        run: python ../tools/backup_db.py --verify
+
+      # RELEASE GATE: yukarıdaki adımların tümü yeşil olmadan deploy job'ı koşmaz.
+  deploy-gate:
+    needs: test
+    runs-on: ubuntu-latest
+    steps:
+      - name: Release gate passed
+        run: echo "CI yeşil — Cloudflare Pages deploy'u (wrangler.toml otomatik) serbest."

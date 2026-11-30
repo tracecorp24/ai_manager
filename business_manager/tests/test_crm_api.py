@@ -1,0 +1,153 @@
+"""
+LOOP2-08: crm_api domain katmanı integration testleri.
+Kampanya gönderimi, CRM fırsatları, listeler ve etkileşim akışı izole DB'de doğrulanır.
+"""
+import sqlite3
+
+import pytest
+from http import HTTPStatus
+
+import crm_api
+from crm_api import CrmApiError
+
+
+def _db(isolated_db):
+    con = sqlite3.connect(isolated_db)
+    con.row_factory = sqlite3.Row
+    return con
+
+
+@pytest.fixture
+def seeded_campaign(isolated_db):
+    """1 kampanya + 1 adım + 2 şirket (biri opt_out) + fırsat."""
+    db = _db(isolated_db)
+    db.execute("INSERT INTO email_campaigns (id, name, target_list_id) VALUES ('camp-1', 'Test Kampanya', NULL)")
+    db.execute(
+        "INSERT INTO sequence_steps (id, campaign_id, step_number, title, delay_days, subject_template, body_template) "
+        "VALUES ('step-1', 'camp-1', 1, 'Adım 1', 0, 'Merhaba {{firma_adi}}', '{{sehir}} icin {{tespit_edilen_cad}} teknolojisi')"
+    )
+    for cid, consent, vkn in (("cmp-1", "pending", "1000036109"), ("cmp-2", "opt_out", "1000036108")):
+        db.execute(
+            "INSERT INTO companies (id, legal_name, short_name, normalized_name, nace_code, province, vkn) "
+            "VALUES (?, ?, ?, ?, '30.12', 'İstanbul', ?)",
+            (cid, f"Firma {cid} A.Ş.", f"Firma{cid}", f"firma {cid}", vkn),
+        )
+        db.execute(
+            "INSERT INTO contacts (id, company_id, type, value, role_title, is_verified, consent_status) "
+            "VALUES (?, ?, 'email', ?, 'Direktör', 1, ?)",
+            (f"ct-{cid}", cid, f"info@{cid}.com.tr", consent),
+        )
+        db.execute(
+            "INSERT INTO intent_signals (id, company_id, signal_type, label, detail, occurred_at) "
+            "VALUES (?, ?, 'Fuar', 'Monaco', 'detay', '2026-11-01')",
+            (f"sig-{cid}", cid),
+        )
+    db.execute(
+        "INSERT INTO crm_deals (id, company_id, title, stage, value_amount) "
+        "VALUES ('deal-1', 'cmp-1', 'Yat Tasarım Projesi', 'Yeni', 50000)"
+    )
+    db.commit()
+    yield db
+    db.close()
+
+
+class TestDispatchCampaignSequence:
+    def test_dispatch_sends_to_opted_in_company_only(self, seeded_campaign):
+        db = seeded_campaign
+        result = crm_api.dispatch_campaign_sequence(
+            db, "camp-1", None, ["cmp-1", "cmp-2"], send_real_smtp=False, host="127.0.0.1", port=8765
+        )
+        # cmp-2 opt_out -> gönderilmez (İYS gate)
+        assert result["sent_count"] == 1
+        assert result["dispatched"][0]["company"] == "Firmacmp-1"
+        log = db.execute("SELECT * FROM email_logs WHERE id = ?", (result["dispatched"][0]["log_id"],)).fetchone()
+        assert log["recipient_email"] == "info@cmp-1.com.tr"
+        # REVIEWER gate: gövdede opt-out linki + KVKK footer zorunlu
+        assert "opt-out" in log["rendered_body"]
+        assert "KVKK md. 5/2-f" in log["rendered_body"]
+        assert "Merhaba Firmacmp-1" == log["rendered_subject"]
+
+    def test_dispatch_advances_crm_stage(self, seeded_campaign):
+        db = seeded_campaign
+        crm_api.dispatch_campaign_sequence(db, "camp-1", None, ["cmp-1"], False, "127.0.0.1", 8765)
+        stage = db.execute("SELECT stage FROM crm_deals WHERE id = 'deal-1'").fetchone()["stage"]
+        assert stage == "İletişim Kuruldu"
+
+    def test_dispatch_unknown_campaign_raises_404(self, seeded_campaign):
+        with pytest.raises(CrmApiError) as exc:
+            crm_api.dispatch_campaign_sequence(
+                seeded_campaign, "yok", None, ["cmp-1"], False, "127.0.0.1", 8765
+            )
+        assert exc.value.status == HTTPStatus.NOT_FOUND
+
+    def test_dispatch_empty_targets_raises(self, seeded_campaign):
+        with pytest.raises(CrmApiError):
+            crm_api.dispatch_campaign_sequence(seeded_campaign, "camp-1", None, [], False, "127.0.0.1", 8765)
+
+
+class TestDeals:
+    def test_create_deal_requires_company_and_title(self, isolated_db):
+        db = _db(isolated_db)
+        with pytest.raises(CrmApiError):
+            crm_api.create_deal(db, {"company_id": "", "title": "X"})
+        with pytest.raises(CrmApiError):
+            crm_api.create_deal(db, {"company_id": "cmp-1", "title": "  "})
+
+    def test_patch_deal_no_fields_raises(self, isolated_db):
+        db = _db(isolated_db)
+        with pytest.raises(CrmApiError, match="Güncellenecek alan"):
+            crm_api.patch_deal(db, "deal-1", {})
+
+    def test_patch_deal_updates_stage(self, seeded_campaign):
+        db = seeded_campaign
+        out = crm_api.patch_deal(db, "deal-1", {"stage": "Teklif Verildi", "value_amount": 90000})
+        assert out["new_stage"] == "Teklif Verildi"
+        row = db.execute("SELECT stage, value_amount FROM crm_deals WHERE id = 'deal-1'").fetchone()
+        assert row["stage"] == "Teklif Verildi"
+        assert row["value_amount"] == 90000.0
+
+
+class TestLists:
+    def test_create_list_requires_name(self, isolated_db):
+        db = _db(isolated_db)
+        with pytest.raises(CrmApiError, match="Liste adı"):
+            crm_api.create_list(db, {"name": "  "})
+
+    def test_create_list_with_members(self, isolated_db):
+        db = _db(isolated_db)
+        out = crm_api.create_list(db, {"name": "Tersaneler", "company_ids": ["a", "b"]})
+        assert out["id"].startswith("lst-")
+        count = db.execute("SELECT COUNT(*) FROM list_memberships WHERE list_id = ?", (out["id"],)).fetchone()[0]
+        assert count == 2
+
+    def test_add_list_members(self, isolated_db):
+        db = _db(isolated_db)
+        lst = crm_api.create_list(db, {"name": "L1"})
+        out = crm_api.add_list_members(db, lst["id"], ["a", "b", "c"])
+        assert out["added"] == 3
+
+
+class TestEmailInteraction:
+    def test_unknown_log_raises_404(self, isolated_db):
+        db = _db(isolated_db)
+        with pytest.raises(CrmApiError) as exc:
+            crm_api.record_email_interaction(db, "log-yok", "open")
+        assert exc.value.status == HTTPStatus.NOT_FOUND
+
+    def test_opt_out_updates_contact_consent(self, seeded_campaign):
+        db = seeded_campaign
+        # cmp-1'e gönderim yap, sonra opt_out tetikle
+        result = crm_api.dispatch_campaign_sequence(db, "camp-1", None, ["cmp-1"], False, "127.0.0.1", 8765)
+        log_id = result["dispatched"][0]["log_id"]
+        crm_api.record_email_interaction(db, log_id, "opt_out")
+        consent = db.execute("SELECT consent_status FROM contacts WHERE id = 'ct-cmp-1'").fetchone()["consent_status"]
+        assert consent == "opt_out"
+        status = db.execute("SELECT status FROM email_logs WHERE id = ?", (log_id,)).fetchone()["status"]
+        assert status == "opt_out"
+
+    def test_reply_advances_deal_to_demo(self, seeded_campaign):
+        db = seeded_campaign
+        result = crm_api.dispatch_campaign_sequence(db, "camp-1", None, ["cmp-1"], False, "127.0.0.1", 8765)
+        crm_api.record_email_interaction(db, result["dispatched"][0]["log_id"], "reply")
+        stage = db.execute("SELECT stage FROM crm_deals WHERE id = 'deal-1'").fetchone()["stage"]
+        assert stage == "Demo/Keşif"
