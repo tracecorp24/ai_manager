@@ -709,3 +709,30 @@ ON ardısik gercek CI kosumu yesili.
 
 **Tur 22 gate:** pytest 146 passed | drift exit 0 | IYS exit 0 (12/12) |
 backup+quick_check OK (retention aktif) | DOM 161/161 + VISUAL %0.000 | health true
+
+
+---
+
+## TUR 23 - 2026-11-30 (LOOP17-37: health UI merge/reject akisi Playwright kapsami)
+
+**TUR 22 CI:** run 46488341781 -> success, deploy-gate 'Release gate passed'.
+ON BIR ardısık gercek CI kosumu yesili.
+
+**TESTER - LOOP17-37 (kimlik grafigi zincirinin son halkasi):**
+- Pending kart render: sol/sag isim, %93 benzerlik rozeti, insan-okur kural metni
+- 'Birlestir' click -> POST {id, action:merge} -> kart duser + badge 0 +
+  'Birlestirildi' toast; 'Ayrı Firma' -> reject + 'Reddedildi'
+- Bos kuyruk -> 'Tum mukerrer kayitlar tekillestirildi' temiz durumu
+- Tum ag etkilesimi route interception ile izole (POST bile fulfill) — canli DB yazma yok
+
+**Revizyon bulgulari (3 adet, ogrenme zinciri):**
+1. loadAllData live/seed-fallback belirsizligi → UI testinde state dogrudan
+   set edildi (renderDedupQueue odakli izolasyon)
+2. Dosya-geneli kosum bulgusu: onceki sinifin ACIK biraktigi crawler modal'i
+   sonraki siniflarin click'lerini blokuyordu (sinif tek basina geciyor,
+   dosya-geneli 30 sn timeout) → _render_with closeCrawlerModal/closeDrawer
+   temizligi yapiyor; modul-scope page fixture'ina karsi kalkan
+3. Gercek metin '1 Çift' (buyuk harf) → assertion case-duyarsiz
+
+**Tur 23 gate:** pytest 150 passed | drift exit 0 | IYS exit 0 (12/12) |
+backup+quick_check OK (retention aktif) | DOM 161/161 + VISUAL %0.000 | health true

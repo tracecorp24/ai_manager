@@ -1,6 +1,6 @@
 {
   "$comment": "NautiGraph 5-ajan loop board. Durumlar: pending|in_progress|in_review|done|rejected|blocked",
-  "updated_at": "2026-11-30 (TUR 22)",
+  "updated_at": "2026-11-30 (TUR 23)",
   "cards": [
     {
       "id": "LOOP1-01",
@@ -654,6 +654,23 @@
       "files": [
         "business_manager/crawler_worker.py",
         "business_manager/tests/test_dedup_feed.py"
+      ]
+    },
+    {
+      "id": "LOOP17-37",
+      "title": "Health sekmesi dedup merge/reject akışının Playwright kapsamı (kullanıcı görünürü kanıt)",
+      "owner": "TESTER",
+      "created_by": "ARCHITECT",
+      "status": "done",
+      "revision_round": 2,
+      "revision_notes": "LOOP15-35 + LOOP16-36 zincirinin UI halkası: pending kart render (sol/sağ isim + %93 benzerlik rozeti + insan-okur kural), 'Birleştir' click → POST {id, action:merge} → kart listeden düşer + badge 0 + 'Birleştirildi' toast; 'Ayrı Firma' → reject + 'Reddedildi' toast; boş kuyruk temiz mesaj. TÜM ağ etkileşimi route interception ile izole (POST bile fulfill) — canlı DB'ye yazma yok. 2 revizyon bulgusu: (1) loadAllData live/fallback belirsizliği → state doğrudan set edildi; (2) dosya-geneli koşumda önceki sınıfın AÇIK modal'ı click'i blokluyordu (sınıf tek başına geçiyor, dosya-geneli timeout) → _render_with artık closeCrawlerModal/closeDrawer temizliği yapıyor; (3) gerçek metin '1 Çift' (büyük Ç) — assertion case-duyarsızlaştırıldı.",
+      "acceptance_criteria": [
+        "4 UI testi; dosya-geneli 26/26 (modal temizliğiyle kararlı) — TAMAM",
+        "POST interception ile canlı DB'ye yazma yok — TAMAM",
+        "150/150 tam paket — TAMAM"
+      ],
+      "files": [
+        "business_manager/tests/test_frontend_panel.py"
       ]
     }
   ]

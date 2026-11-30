@@ -417,3 +417,110 @@ class TestCrmKanban:
         yeni = page.evaluate("document.getElementById('col-count-yeni').textContent")
         assert int(yeni) >= 1
         assert errors == []
+
+
+@pytest.mark.skipif(not CHROMIUM_OK, reason="Playwright chromium kurulu değil")
+class TestDedupHealthUi:
+    """LOOP17-37: health sekmesinde dedup merge/reject akışının kullanıcı
+    görünürü kanıtı — LOOP15-35 (gerçek merge) + LOOP16-36 (id'li besleme)
+    zincirinin UI halkası. State doğrudan set edilir (loadAllData belirsizliği
+    yok); tek ağ etkileşimi POST interception — canlı DB'ye ASLA yazılmaz."""
+
+    _PENDING_ROW = {
+        "id": "dq-ui-1",
+        "similarity": 0.93,
+        "reason": "VKN Kesin Eşleşme",
+        "status": "pending",
+        "left": {"name": "Deniz Açı Denizcilik A.Ş.", "source": "Ticaret Sicili", "address": "Tuzla/İstanbul"},
+        "right": {"name": "Deniz Açı Deniz. A.Ş.", "source": "Web", "address": ""},
+    }
+
+    def _render_with(self, page, rows):
+        """DEDUP_QUEUE'ı doğrudan set edip health sekmesini render eder.
+        Önceki test sınıflarının açık bıraktığı modal/drawer kapatılır —
+        overlay aksi halde click'i bloklar (dosya-geneli koşum bulgusu)."""
+        page.evaluate(
+            "if (typeof closeCrawlerModal === 'function') closeCrawlerModal(); "
+            "if (typeof closeDrawer === 'function') closeDrawer();"
+        )
+        page.evaluate(
+            f"switchTab('health'); DEDUP_QUEUE = {json.dumps(rows, ensure_ascii=False)}; "
+            f"renderDedupQueue()"
+        )
+
+    def test_health_tab_renders_pending_card(self, panel_page):
+        page, errors = panel_page
+        self._render_with(page, [self._PENDING_ROW])
+        count = page.evaluate("document.getElementById('health-queue-count').textContent")
+        badge = page.evaluate("document.getElementById('nav-queue-badge').textContent")
+        card_html = page.evaluate(
+            "document.getElementById('dedup-queue-container').innerHTML"
+        )
+        assert "çift" in count.lower()
+        assert badge == "1"
+        assert "Deniz Açı Denizcilik A.Ş." in card_html   # sol taraf
+        assert "Deniz Açı Deniz. A.Ş." in card_html       # sağ taraf
+        assert "%93" in card_html                          # benzerlik rozeti
+        assert "VKN Kesin Eşleşme" in card_html            # insan-okur kural
+        assert errors == []
+
+    def test_merge_button_posts_and_clears_card(self, panel_page):
+        page, errors = panel_page
+        posts = []
+
+        def _fake_action(route):
+            posts.append(route.request.post_data)
+            route.fulfill(status=200, content_type="application/json",
+                          body=json.dumps({"ok": True, "merged_companies": 1}))
+
+        self._render_with(page, [self._PENDING_ROW])
+        page.route("**/api/health/dedup-action", _fake_action)
+        try:
+            # Kullanıcı 'Birleştir' butonuna tıklıyor
+            page.click("#dedup-queue-container button:has-text('Birleştir')")
+            page.wait_for_timeout(500)
+            assert len(posts) == 1
+            payload = json.loads(posts[0])
+            assert payload == {"id": "dq-ui-1", "action": "merge"}
+            badge = page.evaluate("document.getElementById('nav-queue-badge').textContent")
+            assert badge == "0"                                # kart listeden düştü
+            toast_text = page.evaluate(
+                "document.getElementById('toast-container').innerText"
+            )
+            assert "Birleştirildi" in toast_text
+        finally:
+            page.unroute("**/api/health/dedup-action")
+        assert errors == []
+
+    def test_reject_button_posts_reject_action(self, panel_page):
+        page, errors = panel_page
+        posts = []
+
+        def _fake_action(route):
+            posts.append(route.request.post_data)
+            route.fulfill(status=200, content_type="application/json",
+                          body=json.dumps({"ok": True, "merged_companies": 0}))
+
+        self._render_with(page, [self._PENDING_ROW])
+        page.route("**/api/health/dedup-action", _fake_action)
+        try:
+            page.click("#dedup-queue-container button:has-text('Ayrı Firma')")
+            page.wait_for_timeout(500)
+            payload = json.loads(posts[0])
+            assert payload == {"id": "dq-ui-1", "action": "reject"}
+            toast_text = page.evaluate(
+                "document.getElementById('toast-container').innerText"
+            )
+            assert "Reddedildi" in toast_text
+        finally:
+            page.unroute("**/api/health/dedup-action")
+        assert errors == []
+
+    def test_empty_queue_shows_clean_state(self, panel_page):
+        page, errors = panel_page
+        self._render_with(page, [])
+        text = page.evaluate(
+            "document.getElementById('dedup-queue-container').innerText"
+        )
+        assert "tekilleştirildi" in text.lower()
+        assert errors == []
