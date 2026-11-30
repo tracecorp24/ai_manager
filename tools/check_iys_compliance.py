@@ -32,6 +32,8 @@ CHECKS: List[Tuple[str, Path, str]] = [
     ("R2 İYS: manuel ekleme rıza beyaz listesi", BM / "crm_api.py", r"def sanitize_consent_status"),
     ("R2 İYS: handler sanitize kullanıyor", BM / "server.py", r"sanitize_consent_status\("),
     ("R2 İYS: onay kutusu UI'da mevcut", BM / "frontend" / "index.html", r"modal-comp-consent"),
+    ("R2 İYS: opt_out yalnızca domain fonksiyonundan", BM / "crm_api.py", r"def record_iys_optout"),
+    ("R2 İYS: İYS ret POST ucu handler'da", BM / "server.py", r"/api/contacts/opt-out"),
 ]
 
 

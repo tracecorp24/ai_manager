@@ -380,11 +380,14 @@ class NautiGraphHandler(SimpleHTTPRequestHandler):
         if path == "/api/email-logs/opt-out":
             email = params.get("email", [""])[0].strip()
             cid = params.get("cid", [""])[0].strip()
-            with connect() as db:
-                if email:
-                    db.execute("UPDATE contacts SET consent_status = 'opt_out' WHERE value = ?", (email,))
-                    db.execute("UPDATE email_logs SET status = 'opt_out', opt_out_at = CURRENT_TIMESTAMP WHERE recipient_email = ?", (email,))
-                    db.commit()
+            if email:
+                # LOOP4-12: ret kaydı artık crm_api.record_iys_optout üzerinden —
+                # denetim satırı email_logs'a yazılır. Sayfa her koşulda gösterilir.
+                with connect() as db:
+                    try:
+                        crm_api.record_iys_optout(db, email, source="Abonelikten_Cikarma_Linki")
+                    except CrmApiError:
+                        pass  # bilinmeyen e-posta: yine de nazik onay sayfası göster
 
             html_page = f"""<!DOCTYPE html>
 <html lang="tr">
@@ -571,6 +574,21 @@ class NautiGraphHandler(SimpleHTTPRequestHandler):
             list_id = path.split("/api/lists/")[1].split("/add")[0]
             with connect() as db:
                 return self.send_json(crm_api.add_list_members(db, list_id, data.get("company_ids", [])))
+
+        # 1.5 İYS/ROKS Ret Bildirimi (LOOP4-12): consent_status='opt_out' yalnızca
+        # bu uç üzerinden set edilir; denetim kaydı email_logs'a yazılır.
+        if path == "/api/contacts/opt-out":
+            with connect() as db:
+                try:
+                    payload = crm_api.record_iys_optout(
+                        db,
+                        data.get("email", ""),
+                        source=data.get("source", "İYS_Ret_Bildirimi"),
+                        reference=data.get("reference", ""),
+                    )
+                except CrmApiError as exc:
+                    return self.send_json({"error": str(exc)}, exc.status)
+                return self.send_json(payload)
 
         # 3. Yeni Liste Oluşturma → crm_api
         if path == "/api/lists":

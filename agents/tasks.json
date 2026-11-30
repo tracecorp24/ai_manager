@@ -1,6 +1,6 @@
 {
   "$comment": "NautiGraph 5-ajan loop board. Durumlar: pending|in_progress|in_review|done|rejected|blocked",
-  "updated_at": "2026-11-30 (TUR 6)",
+  "updated_at": "2026-11-30 (TUR 9)",
   "cards": [
     {
       "id": "LOOP1-01",
@@ -224,6 +224,61 @@
         "business_manager/frontend/js/panel.js"
       ],
       "revision_notes": " || TUR 7 adim 2: loadLocalSeedFallback() (1221 satir seed/demo veri deposu) byte-birebir js/panel.seed.js'e tasindi (panel.js 2964 -> 1743 satir). index.html yukleme sirasi: seed.js -> panel.js. DOM snapshot 161/161 + 0 hata. Kalan: kalan 1743 satirin mantiksal modullere bolunmesi. || TUR 8 adim 3: kalan panel.js (1743 satir) uc module bolundu — panel.features.js (892 satir: sekmeler/filtre/tablo/drawer/CRM/dedup/CSV), panel.dashboard.js (397 satir: analytics motoru), panel.crawler.js (394 satir: crawler+kuyruk). Hash kilidi: 0627FB17 / C7396A09 / AF74F246. Birlesik syntax kontrolu (cross-file let cakismasi) + bireysel node --check x4 OK. DOM snapshot 161/161 id, 0 konsol hatasi. index.html artik 5 script yukluyor. KART TAMAM: frontend toplam 3 monolitten (4439 index + 3580 hayalet app.js) temiz modul agacina cikti."
+    },
+    {
+      "id": "LOOP4-12",
+      "title": "İYS/ROKS ret bildirimi (opt_out) ucunu denetlenebilir hale getir",
+      "owner": "CODER",
+      "created_by": "ARCHITECT",
+      "status": "done",
+      "revision_round": 0,
+      "notes": "Eski durum: GET unsubscribe sayfası çıplak SQL ile herhangi bir e-postayı kanıt yazmadan çıkarabiliyordu. Yeni: crm_api.record_iys_optout() domain fonksiyonu (email doğrulama, case-insensitive eşleme, email_logs'a denetim satırı) + POST /api/contacts/opt-out + unsubscribe sayfası aynı fonksiyona delege. İYS gate 10 kurala çıktı.",
+      "acceptance_criteria": [
+        "record_iys_optout: geçersiz e-posta 400, bilinmeyen kontak 404 — TAMAM (5 domain test)",
+        "HTTP integration: POST /api/contacts/opt-out izole DB'de 200/404/400 — TAMAM (4 test)",
+        "Unsubscribe sayfası denetim kaydı yazıyor + sayfa her koşulda render — TAMAM",
+        "İYS statik gate 10 kontrole çıktı — TAMAM (exit 0)"
+      ],
+      "files": [
+        "business_manager/crm_api.py",
+        "business_manager/server.py",
+        "business_manager/tests/test_crm_api.py",
+        "business_manager/tests/test_iys_optout_http.py",
+        "tools/check_iys_compliance.py"
+      ]
+    },
+    {
+      "id": "LOOP4-13",
+      "title": "Panel frontend modüllerine GERÇEK TARAYICI birim testleri (Playwright)",
+      "owner": "CODER",
+      "created_by": "ARCHITECT",
+      "status": "done",
+      "revision_round": 0,
+      "notes": "test_frontend_panel.py: 5 modülün global API'si gerçek chromium'da doğrulanıyor (fonksiyon varlığı, switchTab DOM+state geçişi, jsonStringify, applyFilters gerçek REST verisiyle, COUNTRY_FLAGS, boot JS hatası=0). Chromium yoksa skip — CI kırılmaz. İzole DB boot; canlı DB'ye dokunmaz.",
+      "acceptance_criteria": [
+        "6 frontend test gerçek tarayıcıda geçti — TAMAM",
+        "Efemeral port + izole DB (canlı DB temiz) — TAMAM",
+        "Chromium eksikse pytest.skip ile zarif düşüş — TAMAM"
+      ],
+      "files": [
+        "business_manager/tests/test_frontend_panel.py"
+      ]
+    },
+    {
+      "id": "LOOP4-14",
+      "title": "CI'a Playwright chromium kurulum adımı ekle (frontend testleri CI'da da koşsun)",
+      "owner": "OPS",
+      "created_by": "ARCHITECT",
+      "status": "pending",
+      "revision_round": 0,
+      "notes": "Şu an frontend testleri CI'da chromium yoksa skip ediyor. pip install playwright + playwright install chromium eklenecek.",
+      "acceptance_criteria": [
+        "tests.yml'e playwright kurulum adımı eklenir",
+        "Frontend testleri CI'da skip ETMEDEN koşar"
+      ],
+      "files": [
+        ".github/workflows/tests.yml"
+      ]
     }
   ]
 }

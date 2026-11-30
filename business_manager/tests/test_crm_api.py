@@ -97,6 +97,51 @@ class TestConsentWhitelist:
         assert sanitize_consent_status("hacker") == "pending"
 
 
+class TestIysOptout:
+    def test_optout_by_email_updates_contact_and_writes_audit(self, seeded_campaign):
+        db = seeded_campaign
+        result = crm_api.record_iys_optout(db, "info@cmp-1.com.tr")
+        assert result["ok"] is True
+        assert result["updated"] == 1
+        consent = db.execute(
+            "SELECT consent_status FROM contacts WHERE id = 'ct-cmp-1'"
+        ).fetchone()["consent_status"]
+        assert consent == "opt_out"
+        # Denetim kaydı email_logs'a yazılmış olmalı
+        log = db.execute(
+            "SELECT status, rendered_subject FROM email_logs WHERE recipient_email = 'info@cmp-1.com.tr' AND status = 'opt_out'"
+        ).fetchone()
+        assert log is not None
+        assert "İYS RET" in log["rendered_subject"]
+
+    def test_optout_case_insensitive_and_trimmed(self, seeded_campaign):
+        db = seeded_campaign
+        result = crm_api.record_iys_optout(db, "  INFO@CMP-1.COM.TR ")
+        assert result["updated"] == 1
+
+    def test_optout_unknown_email_raises_404(self, seeded_campaign):
+        db = seeded_campaign
+        with pytest.raises(CrmApiError) as exc_info:
+            crm_api.record_iys_optout(db, "yok@boyle.com")
+        assert exc_info.value.status == HTTPStatus.NOT_FOUND
+
+    def test_optout_invalid_email_raises_400(self, seeded_campaign):
+        db = seeded_campaign
+        for bad in ("", "   ", "sql-injection-'", "arada bosluk var@x.com"):
+            with pytest.raises(CrmApiError) as exc_info:
+                crm_api.record_iys_optout(db, bad)
+            assert exc_info.value.status == HTTPStatus.BAD_REQUEST
+
+    def test_optout_company_id_matches_contact(self, seeded_campaign):
+        db = seeded_campaign
+        crm_api.record_iys_optout(db, "info@cmp-1.com.tr")
+        audit = db.execute(
+            "SELECT company_id, contact_id FROM email_logs WHERE rendered_subject LIKE '[İYS RET]%'"
+        ).fetchone()
+        assert audit["company_id"] == "cmp-1"
+        assert audit["contact_id"] == "ct-cmp-1"
+
+
 class TestDeals:
     def test_create_deal_requires_company_and_title(self, isolated_db):
         db = _db(isolated_db)

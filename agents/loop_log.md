@@ -284,3 +284,46 @@ panel.js (1743 satir, TUR 7 sonrasi) brace-depth tracer ile yeniden tarandi:
 - panel.js zinciri: seed(1226) + core(60) + features(892) + dashboard(397) + crawler(394)
 - Her adim: byte-birebir tasima + hash kilidi + gercek tarayici DOM snapshot kaniti
 - app.js (3580 satir hayalet dosya) @deprecated
+
+
+---
+
+## TUR 9 - 2026-11-30 (LOOP4-12: IYS ret ucu + LOOP4-13: frontend birim testleri)
+
+**REVIEWER - bulgu:**
+TUR 5'teki "opt_out yalnizca IYS ret sureci" beyaz listesinin ters ucu eksikti:
+GET unsubscribe sayfasi ciplak SQL ile herhangi bir e-postayi KANIT YAZMADAN
+ciyarabiliyordu (KVKK md.11 delil sorumlulugu riski).
+
+**CODER - LOOP4-12:**
+- crm_api.record_iys_optout(db, email, source, reference): e-posta dogrulama
+  (400), case-insensitive esleme, kontak bulunamazsa 404, HER ret icin
+  email_logs'a denetim satiri (status='opt_out', smtp_response='IYS ret kaydi: ...')
+- POST /api/contacts/opt-out endpoint'i (handler CrmApiError -> HTTP status)
+- GET unsubscribe sayfasi ayni fonksiyona delege; bilinmeyen e-postada bile
+  nazik onay sayfasi gorunur (kullanici deneyimi korunur)
+- IYS statik gate 10 kurala cikti (domain fonksiyon + POST ucu zorunlu)
+
+**TESTER - LOOP4-12:**
+- TestIysOptout: 5 domain testi (audit yazimi, case/trim, 404, 400 x4, FK tutarlilik)
+- test_iys_optout_http.py: izole DB'de gercek handler uzerinden 4 HTTP testi
+  (200 denetim kayitli, 404, 400, unsubscribe sayfasi render)
+
+**CODER/TESTER - LOOP4-13:**
+- test_frontend_panel.py: Playwright + efemeral port + IZOLE DB boot.
+  6 test GERCEK chromium'da: 5 modulun global fonksiyon varligi (seed/core/
+  features/dashboard/crawler), switchTab'in DOM+state gecisi (view-lists
+  gorunur, view-panel gizli), jsonStringify, applyFilters'in gercek REST
+  verisiyle calisip seed firmayi bulmasi, COUNTRY_FLAGS>=5, boot JS hatasi=0.
+  Bulgu: ilk yazimda tab id'si yanlisti (tab-lists degil view-lists) -> duzeltildi.
+- Chromium yoksa pytest.skip (CI'i kirmaz) -> LOOP4-14 karti acildi.
+
+**Tur 9 cikis gate'i:**
+
+    pytest business_manager/tests   -> 99 passed
+    check_iys_compliance.py         -> exit 0 (10/10)
+    check_schema_drift.py           -> exit 0
+    appjs_symbol_inventory.py       -> OK (52 fn, kayip yok)
+    backup_db.py --verify           -> BACKUP OK + quick_check ok
+    dom_snapshot.py                 -> 161/161 id, 0 hata
+    check_health.py                 -> healthy: true

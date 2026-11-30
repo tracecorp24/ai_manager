@@ -308,3 +308,48 @@ def record_email_interaction(db, log_id: str, action: str) -> Dict[str, Any]:
 
     db.commit()
     return {"ok": True, "action": action, "timestamp": now}
+
+
+def record_iys_optout(
+    db, email: str, source: str = "İYS_Ret_Bildirimi", reference: str = ""
+) -> Dict[str, Any]:
+    """İYS/ROKS ret bildirimi kaydı (LOOP4-12).
+
+    consent_status='opt_out' yalnızca bu fonksiyon üzerinden set edilir —
+    sanitize_consent_status beyaz listesinin ters uç köprüsü. Her ret, email_logs'a
+    denetim kaydı olarak source/reference ile yazılır (KVKK md.11 delil sorumluluğu).
+    """
+    email = (email or "").strip().lower()
+    if not email or "@" not in email or " " in email:
+        raise CrmApiError("Geçerli bir e-posta adresi gerekli.", HTTPStatus.BAD_REQUEST)
+
+    rows = db.execute(
+        "SELECT id, company_id FROM contacts WHERE type = 'email' AND LOWER(TRIM(value)) = ?",
+        (email,),
+    ).fetchall()
+    if not rows:
+        raise CrmApiError("Bu e-postaya ait kontak bulunamadı.", HTTPStatus.NOT_FOUND)
+
+    now = datetime.now().strftime("%Y-%m-%d %H:%M:%S")
+    for r in rows:
+        db.execute("UPDATE contacts SET consent_status = 'opt_out' WHERE id = ?", (r["id"],))
+        db.execute(
+            """INSERT INTO email_logs (id, company_id, contact_id, recipient_email,
+                rendered_subject, rendered_body, status, smtp_response, sent_at, opt_out_at, error_message)
+               VALUES (?,?,?,?,?,?,?,?,?,?,?)""",
+            (
+                f"iys-{uuid.uuid4().hex[:12]}",
+                r["company_id"],
+                r["id"],
+                email,
+                f"[İYS RET] {source}",
+                reference or "İYS/ROKS ret bildirimi denetim kaydı",
+                "opt_out",
+                f"İYS ret kaydı: {source}",
+                now,
+                now,
+                None,
+            ),
+        )
+    db.commit()
+    return {"ok": True, "email": email, "updated": len(rows), "source": source, "timestamp": now}
