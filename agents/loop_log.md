@@ -900,3 +900,9 @@ hem canlÄ± sunucuda hem CI'da kanÃ½tlandÃ½ â€” dÃ¶ngÃ¼ radar modu
 
 **Tur 28 gate:** pytest 190 passed | drift 0 | İYS 12/12 | DOM 164/164 |
 health true | canlı radar: workers 5/5, watchdog alive
+
+---
+
+**TUR 28 CI kapanisi:** run 46500175902 (commit ec134b2) -> success,
+deploy-gate 'Release gate passed' (17. ardÃ½ÂºÃ½k yeÂºil koÂºum).
+RADAR EKONOMÃ MODU kanÃ½tlandÃ½: RAM -%47, DNS-fail 0, workers 5/5 kararli.
