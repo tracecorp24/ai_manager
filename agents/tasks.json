@@ -1,6 +1,6 @@
 {
   "$comment": "NautiGraph 5-ajan loop board. Durumlar: pending|in_progress|in_review|done|rejected|blocked",
-  "updated_at": "2026-11-30 (TUR 18)",
+  "updated_at": "2026-11-30 (TUR 19)",
   "cards": [
     {
       "id": "LOOP1-01",
@@ -578,6 +578,22 @@
       "files": [
         "tools/backup_db.py",
         "business_manager/tests/test_backup_retention.py"
+      ]
+    },
+    {
+      "id": "LOOP13-33",
+      "title": "Paralel crawler worker smoke testleri — gerçek thread, izole DB, mock yok",
+      "owner": "TESTER",
+      "created_by": "ARCHITECT",
+      "status": "done",
+      "revision_round": 0,
+      "notes": "_country_worker_loop ilk kez test edildi (gerçek daemon thread, delay=0): (1) 2 kuyruk görevi claim→running→completed + 4 şirket DB'ye, worker state completed/100%. (2) completed_at damgası + kota mesajı ('Tamamlandı') + crawled==target. (3) stop event SÖNÜKken kuyruk queued dokunulmaz. (4) koşu ortasında stop → 'paused'/'Durduruldu' + yarım iş kaybolmaz + worker state paused. İZOLASYON KANITI: test sonrası canlı DB'de job-p-* ve gen-* sıfır — crawler_worker.DB_PATH (from-import kopyası) ayrıca yamalanmak zorundaydı, sadece database.DB_PATH yetmezdi.",
+      "acceptance_criteria": [
+        "4 smoke testi geçti (claim/tamamlama, damga, stop-önü, stop-orta) — TAMAM",
+        "Canlı DB sızıntısız (job-p-* = 0, gen-* = 0) — TAMAM"
+      ],
+      "files": [
+        "business_manager/tests/test_parallel_worker_smoke.py"
       ]
     }
   ]

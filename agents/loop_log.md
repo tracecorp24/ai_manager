@@ -599,3 +599,22 @@ backup+quick_check OK (retention aktif) | DOM 161/161 + VISUAL %0.000 | health t
 **TUR 18 CI kapanisi:** run 46486068693 (commit 9c92647) -> success,
 deploy-gate 'Release gate passed'. YEDI ardısik gercek CI kosumu yesili
 (son besi: 46483941472, 46484839654, 46485372030, 46485816403, 46486068693).
+
+
+---
+
+## TUR 19 - 2026-11-30 (LOOP13-33: paralel worker smoke testleri)
+
+**TESTER - LOOP13-33:**
+- _country_worker_loop gercek daemon thread'de (delay=0, mock YOK) ilk kez test edildi
+- Izolasyon bulgusu (onerilen desen): crawler_worker 'from database import DB_PATH'
+  ile degeri IMPORT ZAMANINDA kopyalar — sadece conftest'in database.DB_PATH
+  yamasi YETMEZ; crawler_worker.DB_PATH de yamalanmali. Bunu kanitlayan kontrol:
+  test sonrasi canli DB'de job-p-* = 0, gen-* = 0 (sizinti yok)
+- 4 test: claim→running→completed dongusu (+4 sirket), completed_at damgasi +
+  crawled==target, stop event sonukken kuyruk dokunulmaz, kosu ortasi stop ->
+  paused/'Durduruldu' + yarim is korunur + worker state 'paused'
+- autouse fixture: stop event temizlenir + worker state sifirlanir (testler arasi sizo)
+
+**Tur 19 gate:** pytest 133 passed | drift exit 0 | IYS exit 0 (12/12) |
+backup+quick_check OK (retention aktif) | DOM 161/161 + VISUAL %0.000 | health true
