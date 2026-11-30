@@ -419,3 +419,10 @@ ile `supabase migration push` ya da dashboard SQL editor ile uygulanmali.
 
 **Tur 12 gate:** pytest 106 passed | drift exit 0 | IYS exit 0 (10/10) |
 backup+quick_check OK | health true | DOM 161/161 (baseline yenilendi — bilgincel metin fix'i)
+
+
+**TUR 12 CI TAKIBI (ops sonu):** run 46483274829 (mojibake fix commit'i 71a2b72)
+GitHub Actions uzerinde YEŞIL tamamlandi — deploy-gate 'Release gate passed'.
+Iki ardısik gercek CI koşumu (46482267876 + 46483274829) yesil; LOOP6-19 kapsami
+tamlananarak kapatildi. Not: actions/cache@v4 Node 20 deprecation uyarisi var
+(actions Node 24'e zorlaniyor) — zararsiz, izleme listesinde.
