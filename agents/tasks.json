@@ -1,6 +1,6 @@
 {
   "$comment": "NautiGraph 5-ajan loop board. Durumlar: pending|in_progress|in_review|done|rejected|blocked",
-  "updated_at": "2026-11-30 (TUR 24)",
+  "updated_at": "2026-11-30 (TUR 25)",
   "cards": [
     {
       "id": "LOOP1-01",
@@ -706,6 +706,21 @@
       "files": [
         "business_manager/tests/test_smtp_settings_http.py"
       ]
+    },
+    {
+      "id": "LOOP19-40",
+      "title": "Canlı sunucu kontrollü restart — 24 turluk birikimin canlıya yansıması",
+      "owner": "OPS",
+      "created_by": "ARCHITECT",
+      "status": "done",
+      "revision_round": 0,
+      "notes": "Backup + quick_check → PID 19352 (TUR 11'den beri koşan) durduruldu → business_manager/ dizininden app.py restart → health true (2 uç 200). Güncel kod kanıtı: canlı HTML slug'lı kanban id'leri içeriyor, eski bosluklu id yok; DOM 161/161 + VISUAL %0.000 + 0 konsol hatası. Bulgu: kökten 'python app.py' artık ÇALIŞMAZ (app.py business_manager/ altında) — run.bat doğru (cd business_manager); elle başlatan için dökümantasyon notu loop_log'da.",
+      "acceptance_criteria": [
+        "Restart sonrası health true (2 uç 200) — TAMAM",
+        "Canlı HTML en güncel slug id'leri servis ediyor — TAMAM",
+        "run.bat launch yolu doğrulandı (business_manager/ cd var) — TAMAM"
+      ],
+      "files": []
     }
   ]
 }

@@ -762,3 +762,27 @@ ON IKI ardısik gercek CI kosumu yesili.
 
 **Tur 24 gate:** pytest 160 passed | drift exit 0 | IYS exit 0 (12/12) |
 backup+quick_check OK (retention aktif) | DOM 161/161 + VISUAL %0.000 | health true
+
+
+---
+
+**TUR 24 CI kapanisi:** run 46490228821 (commit d2ceae3) -> success,
+deploy-gate 'Release gate passed'. ON UC ardısık gercek CI kosumu yesili.
+
+---
+
+## TUR 25 - 2026-11-30 (LOOP19-40: canli sunucu kontrollu restart + guncel kod dogrulamasi)
+
+**OPS - kontrollü restart (backup → kill → restart → health):**
+- Onceden backup + quick_check OK; eski PID 19352 (TUR 11'den beri kosan
+  surec) durduruldu, port 8765 bosaldirildi
+- Ilk restart denemesi KOK DIZINDEN python app.py ile basarisiz — modul
+  mimarisinden beri app.py business_manager/ altinda; run.bat dogru
+  (cd /d business_manager yapar) — hata elle baslatmamdı, proje hatası degil
+- Restart: business_manager/ dizininden python app.py (arka plan) →
+  /api/analytics/panel + /api/health/dedup-queue HTTP 200, health true
+- GUNCEL KOD KANITI: canli HTML slug'li kanban id'lerini iceriyor
+  (col-count-iletisim-kuruldu, col-cards-demo-kesif), eski bosluklu id YOK;
+  DOM snapshot 161/161 + VISUAL %0.000, konsol hatasi 0
+- 24 turun birikimi (dedup preflight, hard-key guard, slug id, retention)
+  artik CANLI sunucuda aktif
