@@ -593,3 +593,9 @@ ALTI ardısık gercek Actions kosumu yesili.
 
 **Tur 18 gate:** pytest 129 passed | drift exit 0 | IYS exit 0 (12/12) |
 backup+quick_check OK (retention aktif) | DOM 161/161 + VISUAL %0.000 | health true
+
+---
+
+**TUR 18 CI kapanisi:** run 46486068693 (commit 9c92647) -> success,
+deploy-gate 'Release gate passed'. YEDI ardısik gercek CI kosumu yesili
+(son besi: 46483941472, 46484839654, 46485372030, 46485816403, 46486068693).
