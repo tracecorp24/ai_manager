@@ -454,3 +454,28 @@ tamlananarak kapatildi. Not: actions/cache@v4 Node 20 deprecation uyarisi var
 
 **Tur 13 gate:** pytest 111 passed | drift exit 0 | IYS exit 0 (10/10) |
 backup+quick_check OK | DOM 161/161 | health true
+
+
+---
+
+## TUR 14 - 2026-11-30 (LOOP8-25 stale job reset testi + LOOP8-26 action surumleri)
+
+**OPS - TUR 13 CI kapanisi:** run 46483941472 -> success. Uc ardisik gercek
+Actions kosumu yesil (46482267876, 46483274829, 46483941472).
+
+**TESTER - LOOP8-25 (restart dayanikliligi):**
+database.initialise'daki stale reset (b015b4a) ilk kez test edildi:
+- running -> queued ('Kuyrukta bekliyor')
+- completed/queued statuleri dokunulmaz
+- 3 stale job birden resetlenir, 0 running kalir
+- cift initialise (idempotent): job kaybolmaz
+
+**OPS - LOOP8-26 (Node 20 deprecation temizligi):**
+gh api ile son surumler dogrulanip 3 workflow guncellendi:
+checkout v4->v7, setup-python v5->v7, cache v4->v6,
+upload-pages-artifact v3->v5, configure-pages v5->v6, deploy-pages v4->v5.
+wrangler-action v4 zaten guncel (v4.1.3). YAML parse x3 OK.
+Dogrulama: push sonrasi CI (in_progress — sonraki turda kapatilir).
+
+**Tur 14 gate:** pytest 115 passed | drift exit 0 | IYS exit 0 |
+backup+quick_check OK | DOM 161/161 | health true

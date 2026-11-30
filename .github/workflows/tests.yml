@@ -1,4 +1,4 @@
-name: Tests and Compliance Gates
+﻿name: Tests and Compliance Gates
 
 on:
   push:
@@ -12,10 +12,10 @@ jobs:
       run:
         working-directory: business_manager
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
 
       - name: Set up Python
-        uses: actions/setup-python@v5
+        uses: actions/setup-python@v7
         with:
           python-version: "3.12"
 
@@ -23,31 +23,31 @@ jobs:
         run: pip install pytest playwright
 
       - name: Cache Playwright browsers
-        uses: actions/cache@v4
+        uses: actions/cache@v6
         with:
           path: ~/.cache/ms-playwright
           key: playwright-${{ runner.os }}-chromium
 
-      - name: Install Playwright chromium (LOOP4-14 — frontend testleri için)
+      - name: Install Playwright chromium (LOOP4-14 â€” frontend testleri iÃ§in)
         run: playwright install chromium --with-deps
 
-      - name: Unit tests (skip OLMAZ — frontend tarayıcı testleri dahil)
+      - name: Unit tests (skip OLMAZ â€” frontend tarayÄ±cÄ± testleri dahil)
         run: |
           python -m pytest tests/ -q | tee /tmp/pytest_out.txt
           if grep -qE "[0-9]+ skipped" /tmp/pytest_out.txt; then
-            echo "HATA: test(ler) skip edildi — chromium kurulumu başarısız olabilir"; exit 1;
+            echo "HATA: test(ler) skip edildi â€” chromium kurulumu baÅŸarÄ±sÄ±z olabilir"; exit 1;
           fi
 
       - name: Schema drift check
         run: python ../tools/check_schema_drift.py
 
-      - name: KVKK / İYS / ROKS static compliance gate
+      - name: KVKK / Ä°YS / ROKS static compliance gate
         run: python ../tools/check_iys_compliance.py
 
-      - name: Database backup gate (canlı DB varsa yedekle + doğrula)
+      - name: Database backup gate (canlÄ± DB varsa yedekle + doÄŸrula)
         run: python ../tools/backup_db.py --verify
 
-      - name: Frontend syntax check (app.js legacy + panel modülleri)
+      - name: Frontend syntax check (app.js legacy + panel modÃ¼lleri)
         run: |
           node --check frontend/app.js
           node --check frontend/js/panel.js
@@ -56,13 +56,13 @@ jobs:
           node --check frontend/js/panel.dashboard.js
           node --check frontend/js/panel.crawler.js
 
-      - name: app.js symbol inventory regression (LOOP3-10 güvenlik ağı)
+      - name: app.js symbol inventory regression (LOOP3-10 gÃ¼venlik aÄŸÄ±)
         run: python ../tools/appjs_symbol_inventory.py
 
-      # RELEASE GATE: yukarıdaki adımların tümü yeşil olmadan deploy job'ı koşmaz.
+      # RELEASE GATE: yukarÄ±daki adÄ±mlarÄ±n tÃ¼mÃ¼ yeÅŸil olmadan deploy job'Ä± koÅŸmaz.
   deploy-gate:
     needs: test
     runs-on: ubuntu-latest
     steps:
       - name: Release gate passed
-        run: echo "CI yeşil — Cloudflare Pages deploy'u (wrangler.toml otomatik) serbest."
+        run: echo "CI yeÅŸil â€” Cloudflare Pages deploy'u (wrangler.toml otomatik) serbest."
