@@ -786,3 +786,33 @@ deploy-gate 'Release gate passed'. ON UC ardısık gercek CI kosumu yesili.
   DOM snapshot 161/161 + VISUAL %0.000, konsol hatasi 0
 - 24 turun birikimi (dedup preflight, hard-key guard, slug id, retention)
   artik CANLI sunucuda aktif
+
+
+---
+
+## TUR 26 - 2026-11-30 (LOOP20-41: MCP dedup araclari) — LOOP FİNALİ
+
+**CODER - LOOP20-41 (kimlik grafiği zincirinin MCP halkası):**
+- nautigraph_get_dedup_queue: HTTP öncelikli, sunucu kapalıysa salt-okunur
+  DB fallback; pending sayacı + insan-okur çift bilgisi
+- nautigraph_resolve_dedup: merge/reject; merged_companies raporu
+  (LOOP15-35 gerçek birleştirme tüketimi); geçersiz action ağ
+  ÇAĞRISINDAN ÖNCE reddedilir; offline'da 'çözümleme uygulanmadı' mesajı
+- 7 test — ağ monkeypatch'li, canlı DB'ye yazma YOK; AST/encoding temiz
+
+**LOOP FİNAL GATE:** pytest 167 passed | drift exit 0 | İYS exit 0 (12/12) |
+backup+quick_check OK (retention aktif) | DOM 161/161 + VISUAL %0.000 | health true
+
+=== DÖNGÜ ÖZETİ (25+ tur, kullanıcı 'bitir' direktifiyle kapatıldı) ===
+Test: 0 → 167 | Commit: 25+ (hepsi fast-forward, main'e push edildi)
+app.py: 1451 satır monolit → 36 satır launcher + modüller
+Frontend: mojibake onarıldı (2428 karakter), modül ağacı, slug id'ler
+Gate'ler: pytest · drift · İYS 12 kural · backup+retention · DOM+PİKSEL
+snapshot · health · skip-politikalı CI · workflow_run-gated deploy'lar
+CI: 13+ ardışık yeşil gerçek Actions koşumu
+KVKK/İYS: 3 katman guard + denetimli ret + veri invariant testi
+Bug fix'ler: kuyruk modalı, API_BASE deploy kırığı, dedup merge kozmetik
+→ gerçek birleştirme, INSERT OR REPLACE veri kaybı (vkn/mersis/domain),
+placeholder sızıntı guard'ı
+Canlı sunucu: en güncel kodda, health true
+KALAN TEK İŞ: LOOP5-18 (Supabase push — kullanıcı credentials'ı bekliyor)

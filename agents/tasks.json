@@ -1,6 +1,6 @@
 {
   "$comment": "NautiGraph 5-ajan loop board. Durumlar: pending|in_progress|in_review|done|rejected|blocked",
-  "updated_at": "2026-11-30 (TUR 25)",
+  "updated_at": "2026-11-30 (TUR 26 — FİNAL)",
   "cards": [
     {
       "id": "LOOP1-01",
@@ -721,6 +721,24 @@
         "run.bat launch yolu doğrulandı (business_manager/ cd var) — TAMAM"
       ],
       "files": []
+    },
+    {
+      "id": "LOOP20-41",
+      "title": "mcp_server'a dedup endpoint'leri (get_dedup_queue + resolve_dedup) — kimlik grafiği zincirinin MCP halkası",
+      "owner": "CODER",
+      "created_by": "ARCHITECT",
+      "status": "done",
+      "revision_round": 0,
+      "notes": "AI asistanı artık tekilleştirme kuyruğunu görüp güvenle çözebilir: nautigraph_get_dedup_queue (HTTP öncelikli, DB fallback — salt-okunur), nautigraph_resolve_dedup (merge/reject; merged_companies raporu; geçersiz action ağ ÇAĞRISINDAN ÖNCE reddedilir; offline güvenli hata mesajı — 'çözümleme uygulanmadı'). 7 test, ağ monkeypatch'li (canlı DB'ye yazma yok) + AST/encoding temizliği (LOOP6-21 disiplini).",
+      "acceptance_criteria": [
+        "7 test geçti (canlı DB'ye yazma yok) — TAMAM",
+        "Geçersiz action ağa çıkmadan reddedilir — TAMAM",
+        "Offline'da crash değil güvenli hata — TAMAM"
+      ],
+      "files": [
+        "business_manager/mcp_server.py",
+        "business_manager/tests/test_mcp_dedup_tools.py"
+      ]
     }
   ]
 }

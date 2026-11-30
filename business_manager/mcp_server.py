@@ -208,5 +208,38 @@ def nautigraph_execute_query(sql_query: str) -> str:
         return json.dumps({"error": str(e)}, ensure_ascii=False)
 
 
+@mcp.tool(
+    name="nautigraph_get_dedup_queue",
+    description="Kimlik grafiği tekilleştirme kuyruğunu (bekleyen mükerrer şirket çiftleri) listeler; her kayıt benzerlik skoru, kural ve sol/sağ aday bilgileriyle gelir."
+)
+def nautigraph_get_dedup_queue() -> str:
+    queue = _http_get("/api/health/dedup-queue")
+    if queue is not None:
+        return json.dumps({"pending": len(queue), "queue": queue}, ensure_ascii=False, indent=2)
+    # HTTP erişilemezse doğrudan DB'den oku (salt-okunur görünüm)
+    try:
+        with _get_db() as db:
+            rows = [dict(r) for r in db.execute(
+                "SELECT id, similarity, reason, left_name, right_name, status "
+                "FROM dedup_queue WHERE status = 'pending' ORDER BY similarity DESC"
+            ).fetchall()]
+        return json.dumps({"pending": len(rows), "queue": rows, "source": "db"}, ensure_ascii=False, indent=2)
+    except Exception as e:
+        return json.dumps({"error": f"Kuyruk okunamadı: {e}"}, ensure_ascii=False)
+
+
+@mcp.tool(
+    name="nautigraph_resolve_dedup",
+    description="Bekleyen bir tekilleştirme kaydını çözer: action='merge' gerçek birleştirme yapar (trust_score düşük olan kayıt winner'a merged_into ile bağlanır), action='reject' ayrı firma olarak bırakır. Dönen 'merged_companies' alanı gerçek birleştirmenin yapılıp yapılmadığını bildirir."
+)
+def nautigraph_resolve_dedup(dq_id: str, action: str) -> str:
+    if action not in ("merge", "reject"):
+        return json.dumps({"error": "action yalnızca 'merge' veya 'reject' olabilir."}, ensure_ascii=False)
+    res = _http_post("/api/health/dedup-action", {"id": dq_id, "action": action})
+    if res:
+        return json.dumps(res, ensure_ascii=False, indent=2)
+    return json.dumps({"error": "Sunucuya ulaşılamadı — çözümleme uygulanmadı (http://127.0.0.1:8765)."}, ensure_ascii=False)
+
+
 if __name__ == "__main__":
     mcp.run(transport="stdio")
