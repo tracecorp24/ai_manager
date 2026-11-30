@@ -1,6 +1,6 @@
 {
   "$comment": "NautiGraph 5-ajan loop board. Durumlar: pending|in_progress|in_review|done|rejected|blocked",
-  "updated_at": "2026-11-30 (TUR 20)",
+  "updated_at": "2026-11-30 (TUR 21)",
   "cards": [
     {
       "id": "LOOP1-01",
@@ -615,6 +615,26 @@
         "business_manager/frontend/js/panel.features.js",
         "business_manager/tests/test_frontend_panel.py",
         "agents/baselines/dom_snapshot.json"
+      ]
+    },
+    {
+      "id": "LOOP15-35",
+      "title": "BUG FIX: dedup 'merge' eylemi gerçek kayıt birleştirmiyordu (merged_into hiç yazılmıyordu)",
+      "owner": "REVIEWER",
+      "created_by": "TESTER",
+      "status": "done",
+      "revision_round": 1,
+      "revision_notes": "KOYU BULGU: health sekmesindeki 'Merge' butonu yalnızca kuyruk satırını 'merged' işaretliyordu — companies.merged_into HİÇ yazılmıyordu. Canlı DB kanıtı: 3 'merged' satır, 0 merged_into'lu şirket. Kök zincir: (1) kuyruk satırları id'siz giriyordu, (2) merge action kozmetik, (3) sağ taraftaki 'kopya'lar zaten kayıt değil (demo metni — JW eşleştirmede hiçbir seed şirketine denk gelmedi). Veri bozulması YOK ama buton yanıltıcıydı. FIX: (a) seed JSON sol taraf id'lere bağlandı (JW 0.95-0.98 güvenilir), seed writer sütunları yazıyor; (b) merge action: iki id de bağlıysa trust_score'u düşük kayıt winner'a merged_into ile bağlanıyor (gerçek birleştirme, sayım/CSV'den düşüyor); id'siz legacy satır crash etmeden statü değiştirir (merged_companies=0 raporu); (c) bilinmeyen dq id -> 404. REVİZYON: test seed'lerinde NOT NULL kolonlar (normalized_name, nace_code, province, right_source) tamamlanarak 3 fixture düzeltmesi.",
+      "acceptance_criteria": [
+        "6 HTTP entegrasyon testi: gerçek merge, sayımdan düşme, legacy güvenliği, reject bozmaz, 404, pending-only — TAMAM (40/40 entity_resolution dahil)",
+        "Canlı DB durum belgelendi: kopyalar hayaliydi, veri bozulması yok — TAMAM",
+        "Yeni kuyruk satırları artık id'li geliyor (izole initialise doğrulandı) — TAMAM"
+      ],
+      "files": [
+        "business_manager/server.py",
+        "business_manager/database.py",
+        "business_manager/data/nautigraph_seed.json",
+        "business_manager/tests/test_dedup_merge_http.py"
       ]
     }
   ]

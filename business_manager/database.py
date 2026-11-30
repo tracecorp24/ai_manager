@@ -205,9 +205,9 @@ def _seed_from_nautigraph(db: sqlite3.Connection) -> None:
         right = dq.get("right", {})
         db.execute(
             """INSERT OR REPLACE INTO dedup_queue (
-                id, similarity, reason, left_name, left_source, left_address,
-                right_name, right_source, right_address, status
-            ) VALUES (?,?,?,?,?,?,?,?,?,?)""",
+                id, similarity, reason, left_name, left_source, left_address, left_company_id,
+                right_name, right_source, right_address, right_company_id, status
+            ) VALUES (?,?,?,?,?,?,?,?,?,?,?,?)""",
             (
                 dq_id,
                 float(dq.get("similarity", 0.90)),
@@ -215,9 +215,11 @@ def _seed_from_nautigraph(db: sqlite3.Connection) -> None:
                 left.get("name", ""),
                 left.get("source", ""),
                 left.get("address", ""),
+                left.get("company_id"),   # LOOP15-35: gerçek kayıt bağlantısı
                 right.get("name", ""),
                 right.get("source", ""),
                 right.get("address", ""),
+                right.get("company_id"),
                 "pending"
             )
         )

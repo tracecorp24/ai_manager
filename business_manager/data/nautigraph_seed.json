@@ -953,12 +953,14 @@
       "left": {
         "name": "AEGEAN NAVAL ARCHITECTURE VE YAT TASARIM MÜH. A.Ş.",
         "source": "A Sınıfı • Ticaret Sicili (VKN: 0081492831)",
-        "address": "Evliya Çelebi Mah. Tersaneler Cad. No:42 Tuzla"
+        "address": "Evliya Çelebi Mah. Tersaneler Cad. No:42 Tuzla",
+        "company_id": "cmp-01"
       },
       "right": {
         "name": "AEGEAN NAVAL YAT TASARIM OFİSİ",
         "source": "B Sınıfı • Google Places POI (VKN Eksik)",
-        "address": "Tersaneler Caddesi No:42/B Tuzla İstanbul"
+        "address": "Tersaneler Caddesi No:42/B Tuzla İstanbul",
+        "company_id": null
       }
     },
     {
@@ -968,12 +970,14 @@
       "left": {
         "name": "BODRUM KARYA YAT TASARIM VE AHŞAP TEKNE SAN. LTD. ŞTİ.",
         "source": "A Sınıfı • BODTO & Ticaret Sicili (VKN: 5240381945)",
-        "address": "İçmeler Mah. Tersaneler Bölgesi Sok. No:14 Bodrum"
+        "address": "İçmeler Mah. Tersaneler Bölgesi Sok. No:14 Bodrum",
+        "company_id": "cmp-03"
       },
       "right": {
         "name": "KARYA YACHT DESIGN BODRUM ŞUBESİ",
         "source": "C Sınıfı • Fuar Kataloğu (Cannes '26)",
-        "address": "İçmeler Tersaneler Mevkii No:14 Bodrum/Muğla"
+        "address": "İçmeler Tersaneler Mevkii No:14 Bodrum/Muğla",
+        "company_id": null
       }
     },
     {
@@ -983,12 +987,14 @@
       "left": {
         "name": "TURQUOISE & BLUE HORIZON YAT İNŞA SAN. A.Ş.",
         "source": "A Sınıfı • Antalya Serbest Bölge Sicili",
-        "address": "Antalya Serbest Bölgesi 4. Cad. No:18"
+        "address": "Antalya Serbest Bölgesi 4. Cad. No:18",
+        "company_id": "cmp-02"
       },
       "right": {
         "name": "BLUE HORIZON MARINE DESIGN STUDIO",
         "source": "C Sınıfı • LinkedIn Şirket Sayfası",
-        "address": "Konyaaltı / Antalya"
+        "address": "Konyaaltı / Antalya",
+        "company_id": null
       }
     }
   ],

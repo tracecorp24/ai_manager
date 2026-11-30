@@ -646,3 +646,37 @@ SEKIZ ardısik gercek CI kosumu yesili (kapanis commit c60dfc5).
 
 **Tur 20 gate:** pytest 134 passed | drift exit 0 | IYS exit 0 (12/12) |
 backup+quick_check OK (retention aktif) | DOM 161/161 + VISUAL %0.000 | health true
+
+
+---
+
+## TUR 21 - 2026-11-30 (LOOP15-35: dedup merge GERCEK birlestirme BUG FIX)
+
+**TUR 20 CI:** run 46486851647 -> success, deploy-gate 'Release gate passed'.
+DOKUZ ardısik gercek CI kosumu yesili.
+
+**REVIEWER - BUG BULGUSU (health sekmesi sorusturmasindan dogdu):**
+- 'Merge' butonu KozMETIK: sadece kuyruk satirini 'merged' isaretliyor,
+  companies.merged_into HIC yazilmiyor (canli kanit: 3 merged / 0 merged_into)
+- Kok zincir: dedup satirlari id'siz giriyor + merge action statu-only +
+  sag taraftaki 'kopyalar' zaten kayit degil (JW eslestirmede hicbir
+  seed sirketine denk gelmedi — demo metni). Veri bozulmasi YOK.
+
+**CODER - FIX (3 katman):**
+1. seed JSON: sol taraf JW 0.95-0.98 guvenilir eslestirmeyle id'lere baglandi
+   (dq-1->cmp-01, dq-2->cmp-03, dq-3->cmp-02); sag taraf NULL (kayit degil)
+2. database seed writer: left/right_company_id kolonlarini yaziyor
+3. server.py merge: iki id bagliysa GERCEK merge — trust_score dusuk olan
+   winner'a merged_into ile baglanir (sayim/CSV'den duser); legacy id'siz
+   satir crash ETMEDEN statu degistirir (merged_companies=0 raporu);
+   bilinmeyen dq id -> 404; reject merge'i bozmaz
+
+**TESTER - 6 HTTP entegrasyon testi (izole DB, gercek handler):**
+gercek merge (merged_into yazilir), aktif sayimdan dusme, legacy güvenliği,
+reject-merge etkilesimi, 404, pending-only endpoint. +1 dogrulama: izole
+initialise sonrasi kuyruk satirlari id'li geliyor (sol taraf bagli).
+Revizyon notu: 3 fixture NOT NULL duzeltmesi (normalized_name, nace_code,
+province, right_source) — test seed'i tasma kurallarina ucmali.
+
+**Tur 21 gate:** pytest 140 passed | drift exit 0 | IYS exit 0 (12/12) |
+backup+quick_check OK (retention aktif) | DOM 161/161 + VISUAL %0.000 | health true

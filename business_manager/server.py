@@ -634,12 +634,44 @@ class NautiGraphHandler(SimpleHTTPRequestHandler):
             dq_id = data.get("id")
             action = data.get("action")
             with connect() as db:
+                row = db.execute(
+                    "SELECT * FROM dedup_queue WHERE id = ?", (dq_id,)
+                ).fetchone()
+                if row is None:
+                    return self.send_json({"error": "Kuyruk kaydı bulunamadı."}, HTTPStatus.NOT_FOUND)
+
+                merged_into_set = 0
                 if action == "merge":
+                    # LOOP15-35: gerçek kayıtlar bağlıysa GERÇEK merge yap —
+                    # trust_score'u düşük olan kayıt winner'a bağlanır (merged_into),
+                    # böylece kopya sayımlardan/CSV'den düşer (artık kozmetik değil).
+                    lid, rid = row["left_company_id"], row["right_company_id"]
+                    if lid and rid:
+                        left = db.execute(
+                            "SELECT id, trust_score FROM companies WHERE id = ?", (lid,)
+                        ).fetchone()
+                        right = db.execute(
+                            "SELECT id, trust_score FROM companies WHERE id = ?", (rid,)
+                        ).fetchone()
+                        if left and right:
+                            if (right["trust_score"] or 0) > (left["trust_score"] or 0):
+                                winner, loser = right["id"], left["id"]
+                            else:
+                                winner, loser = left["id"], right["id"]
+                            db.execute(
+                                "UPDATE companies SET merged_into = ? WHERE id = ?",
+                                (winner, loser),
+                            )
+                            merged_into_set = 1
                     db.execute("UPDATE dedup_queue SET status = 'merged', resolved_at = CURRENT_TIMESTAMP WHERE id = ?", (dq_id,))
                 else:
                     db.execute("UPDATE dedup_queue SET status = 'rejected', resolved_at = CURRENT_TIMESTAMP WHERE id = ?", (dq_id,))
                 db.commit()
-                return self.send_json({"ok": True, "action": action})
+                return self.send_json({
+                    "ok": True,
+                    "action": action,
+                    "merged_companies": merged_into_set  # gerçek kayıt birleştirmesi yapıldı mı
+                })
 
         # 8. Sistem & SMTP Ayarlarını Güncelleme
         if path == "/api/settings/smtp":
