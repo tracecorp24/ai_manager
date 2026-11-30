@@ -85,6 +85,18 @@ class TestDispatchCampaignSequence:
             crm_api.dispatch_campaign_sequence(seeded_campaign, "camp-1", None, [], False, "127.0.0.1", 8765)
 
 
+class TestConsentWhitelist:
+    def test_sanitize_defaults_and_invalids(self):
+        from crm_api import sanitize_consent_status
+        assert sanitize_consent_status("opt_in") == "opt_in"
+        assert sanitize_consent_status("pending") == "pending"
+        assert sanitize_consent_status(None) == "pending"
+        assert sanitize_consent_status("") == "pending"
+        # 'opt_out' İYS ret süreci dışında ASLA set edilemez (KVKK gate)
+        assert sanitize_consent_status("opt_out") == "pending"
+        assert sanitize_consent_status("hacker") == "pending"
+
+
 class TestDeals:
     def test_create_deal_requires_company_and_title(self, isolated_db):
         db = _db(isolated_db)

@@ -511,6 +511,9 @@ class NautiGraphHandler(SimpleHTTPRequestHandler):
                 sb = data.get("score_breakdown", {})
                 country = data.get("country", "Türkiye")
                 industry = data.get("industry_sector", "Gemi İnşa & Yat Tasarım")
+                # KVKK/İYS (LOOP2-09): rıza durumu yalnızca beyaz listeden kabul edilir.
+                # Operatör onay kutusunu işaretlemedikçe kayıt 'pending' kalır.
+                consent_status = crm_api.sanitize_consent_status(data.get("consent_status", "pending"))
                 db.execute(
                     """INSERT INTO companies (
                         id, vkn, mersis_no, legal_name, short_name, normalized_name, domain,
@@ -551,7 +554,7 @@ class NautiGraphHandler(SimpleHTTPRequestHandler):
                     db.execute(
                         """INSERT INTO contacts (id, company_id, type, value, role_title, is_verified, verification_method, legal_basis, consent_status)
                         VALUES (?,?,?,?,?,?,?,?,?)""",
-                        (f"ct-{cid}-1", cid, "email", data.get("email"), data.get("role", "Genel İletişim"), 1, "SMTP 250 OK", "KVKK_md5_2f_Tacir", "opt_in")
+                        (f"ct-{cid}-1", cid, "email", data.get("email"), data.get("role", "Genel İletişim"), 1, "SMTP 250 OK", "KVKK_md5_2f_Tacir", consent_status)
                     )
                 if data.get("phone"):
                     db.execute(

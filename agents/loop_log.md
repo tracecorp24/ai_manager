@@ -138,3 +138,48 @@ app.py=36 | server.py=606 | crm_api.py=249 | crawler_worker.py=580 satır
 | schema.sql ↔ Supabase tekilleştirme | ✅ | 004_nautigraph_schema.sql + iki yönlü drift denetimi exit 0 |
 
 **Kalan backlog:** LOOP2-06 (app.js bölme — visual smoke şartı ile), LOOP2-09 (manuel consent akışı).
+
+---
+
+## TUR 5 — 2026-11-30 (LOOP2-09 tamam + LOOP2-06 kanıtlı blokaj)
+
+**Gerçek kullanıcı perspektifi:** kullanıcının canlı paneli bozulmamalı; panelde
+manually firma eklerken KVKK rızası artık açıkça sorulmalı.
+
+**TESTER — LOOP2-06 analizi (kanıtlı blokaj):**
+- `app.js` 3580 satır ve **tek bir async IIFE** (`(async function () { … })()`), kapanış
+  3580. satırda; `node --check` syntactically geçerli tek birim.
+- Tüm state (`musteriler`, `state`, …) ve fonksiyonlar aynı closure'da → sıralı script
+  chunk'lara bölme **closure kapsamını kırar**; canlı paneli bozar.
+- ARCHITECT kararı: LOOP2-06 → `blocked` (kanıtla), ön koşul kartı **LOOP3-10**
+  (state-lifting + DOM snapshot regresyon aracı). Checklist'i zorlamak için canlı ürünü
+  kırmak reddedildi.
+
+**CODER — LOOP2-09 (kullanıcıya görünür değer):**
+- `crm_api.sanitize_consent_status()`: rıza beyaz listesi (`pending|opt_in`;
+  `opt_out` yalnızca İYS ret süreciyle).
+- `server.py` POST `/api/companies`: `consent_status` request'ten alınır, sanitize edilir;
+  kontak artık operatör onayına göre kaydedilir.
+- `index.html` firma modal'ına `modal-comp-consent` onay kutusu + açıklayıcı metin
+  (işaretlemezse `pending`).
+
+**TESTER:**
+- `tests/test_crm_api.py`: `TestConsentWhitelist` (opt_out/geçersiz değer → pending).
+- `tests/test_smoke_boot.py`: `/app.js` 200 + **canlı sayfada `modal-comp-consent`
+  görünür** testleri (kullanıcı panelini yenilese onay kutusunu görür — sunucu statik
+  dosyaları diskten okur, restart gerekmez).
+- Sonuç: **83/83 passed** (82 unit/integration + 8 smoke... toplam suite).
+
+**REVIEWER:** İYS statik gate 8 kontrole çıktı: rıza beyaz listesi, handler sanitize
+kullanımı, UI'da onay kutusu zorunlu. exit 0.
+
+**OPS:** Release gate + commit.
+
+**Tur 5 çıkış gate'i:**
+```
+pytest business_manager/tests  → 83 passed
+check_iys_compliance.py        → exit 0 (8/8)
+check_schema_drift.py          → exit 0
+backup_db.py --verify          → BACKUP OK + quick_check ok
+check_health.py                → healthy: true
+```

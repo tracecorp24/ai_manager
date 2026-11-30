@@ -36,6 +36,17 @@ class TestBootSmoke:
         assert status == 200
         assert b"<html" in body[:2000].lower()
 
+    def test_appjs_served(self, server_instance):
+        # Kullanıcı panelinin ana betiği sunulabiliyor olmalı (LOOP2-06 regresyon ağı)
+        status, body = _get(server_instance + "/app.js")
+        assert status == 200
+        assert b"(async function" in body[:2000]
+
+    def test_consent_checkbox_visible_in_served_page(self, server_instance):
+        # LOOP2-09: KVKK rıza onay kutusu canlı sayfada gerçekten görünüyor olmalı
+        status, body = _get(server_instance + "/")
+        assert b"modal-comp-consent" in body
+
     def test_analytics_endpoint_alive(self, server_instance):
         status, body = _get(server_instance + "/api/analytics/panel")
         assert status == 200

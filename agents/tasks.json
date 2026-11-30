@@ -1,6 +1,6 @@
 {
   "$comment": "NautiGraph 5-ajan loop board. Durumlar: pending|in_progress|in_review|done|rejected|blocked",
-  "updated_at": "2026-11-30",
+  "updated_at": "2026-11-30 (TUR 5)",
   "cards": [
     {
       "id": "LOOP1-01",
@@ -115,7 +115,7 @@
       "title": "frontend/app.js (184KB) modülerleştirme",
       "owner": "CODER",
       "created_by": "ARCHITECT",
-      "status": "pending",
+      "status": "blocked",
       "revision_round": 0,
       "acceptance_criteria": [
         "app.js ES modüllere bölünür, index.html script yüklemesi güncellenir",
@@ -123,7 +123,8 @@
       ],
       "files": [
         "business_manager/frontend/app.js"
-      ]
+      ],
+      "notes": "BLOCKED (kanitli): app.js 3580 satirlik TEK async IIFE '(async function () { ... })()' — tum state ve fonksiyonlar tek closure'da. Sira ile script chunk'larina bolmek closure kapsamini kirar ve canli paneli bozar. node --check ile dogrulandi (syntactically tek birim). On kosul: LOOP3-10."
     },
     {
       "id": "LOOP2-07",
@@ -170,7 +171,7 @@
       "title": "Manuel firma ekleme endpoint'indeki consent_status akışı netleştirilmeli",
       "owner": "ARCHITECT",
       "created_by": "REVIEWER",
-      "status": "pending",
+      "status": "done",
       "revision_round": 0,
       "acceptance_criteria": [
         "POST /api/companies: consent_status request'ten opsiyonel alınmalı (varsayılan pending)",
@@ -180,6 +181,24 @@
       "files": [
         "business_manager/app.py",
         "business_manager/frontend/index.html"
+      ],
+      "resolution": "crm_api.sanitize_consent_status() beyaz listesi (pending|opt_in; opt_out yalnizca IYS ret sureci); server.py POST /api/companies consent_status'u request'ten aliyor; index.html modal'ina 'modal-comp-consent' onay kutusu eklendi (isaretsizse pending). IYS gate 8 kontrole cikti; canli sunucudan gorunurluk smoke testiyle kanitli."
+    },
+    {
+      "id": "LOOP3-10",
+      "title": "app.js state-lifting refactor'u + DOM regresyon arac seti (LOOP2-06 on kosulu)",
+      "owner": "CODER",
+      "created_by": "ARCHITECT",
+      "status": "pending",
+      "revision_round": 0,
+      "notes": "Tek IIFE closure'unu paylasilan bir namespace'e (window.NG.state) kademeli tasima; her adimda DOM anlik goruntusu karsilastirmasi. Araclar: Playwright (veya basit chromium screenshot) + kayitli DOM snapshot.",
+      "acceptance_criteria": [
+        "window.NG namespace'i olusturulur, state ve yardimcilar kademeli tasinir",
+        "Her tasima sonrasi node --check + DOM snapshot eslesmesi",
+        "Butun tasmalar bittiginde app.js guvenli sekilde modullere bolunur (LOOP2-06 reopen)"
+      ],
+      "files": [
+        "business_manager/frontend/app.js"
       ]
     }
   ]

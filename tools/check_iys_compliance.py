@@ -29,6 +29,9 @@ CHECKS: List[Tuple[str, Path, str]] = [
     ("R2 evidence guard", BM / "crawler_worker.py", r"source_evidence izi olmayan kayıt reddedildi"),
     ("R2 kampanya gönderimi compose_dispatch kullanıyor", BM / "crm_api.py", r"compose_dispatch\("),
     ("R2 İYS: opt_out kontak filtresi", BM / "crm_api.py", r"consent_status != 'opt_out'"),
+    ("R2 İYS: manuel ekleme rıza beyaz listesi", BM / "crm_api.py", r"def sanitize_consent_status"),
+    ("R2 İYS: handler sanitize kullanıyor", BM / "server.py", r"sanitize_consent_status\("),
+    ("R2 İYS: onay kutusu UI'da mevcut", BM / "frontend" / "index.html", r"modal-comp-consent"),
 ]
 
 

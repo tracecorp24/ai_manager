@@ -32,6 +32,23 @@ class CrmApiError(Exception):
 
 
 # ---------------------------------------------------------------------------
+# KVKK / İYS yardımcıları
+# ---------------------------------------------------------------------------
+
+ALLOWED_CONSENT_STATUSES = ("pending", "opt_in")
+
+
+def sanitize_consent_status(value: Any) -> str:
+    """Rıza durumu beyaz listesi (LOOP2-09).
+
+    Manuel firma eklemede operatör yalnızca 'opt_in' (onay kutusu işaretli) veya
+    varsayılan 'pending' gönderebilir; 'opt_out' veya geçersiz değer 'pending'e
+    düşürülür (opt_out yalnızca İYS ret süreci üzerinden atanabilir).
+    """
+    return value if value in ALLOWED_CONSENT_STATUSES else "pending"
+
+
+# ---------------------------------------------------------------------------
 # Kampanya & Sekans
 # ---------------------------------------------------------------------------
 

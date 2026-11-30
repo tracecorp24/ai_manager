@@ -1429,6 +1429,10 @@
             <input type="email" id="modal-comp-email" placeholder="info@marmaracomposite.com" class="w-full bg-navy-950 border border-slate-700 rounded-xl px-3 py-2 text-slate-200 font-mono">
           </div>
         </div>
+        <div class="mt-2 flex items-start gap-2 text-[11px] text-slate-400">
+          <input type="checkbox" id="modal-comp-consent" class="mt-0.5 accent-cyan-500">
+          <label for="modal-comp-consent">Bu firmanın e-posta adresi için <span class="text-slate-200">İYS/ROKS kapsamında ticari iletişim rızası (opt-in)</span> mevcut. İşaretlemezsem kayıt <span class="text-amber-300">pending</span> olarak tutulur ve rıza doğrulanana kadar pazarlama gönderimi yapılmaz.</label>
+        </div>
       </div>
       <div class="flex justify-end gap-2 pt-3 border-t border-slate-800">
         <button onclick="document.getElementById('company-modal').classList.add('hidden')" class="px-3 py-1.5 rounded-lg text-xs bg-slate-800 text-slate-300">İptal</button>
@@ -3553,6 +3557,7 @@
         province: province,
         nace_code: nace,
         email: email || null,
+        consent_status: document.getElementById('modal-comp-consent')?.checked ? 'opt_in' : 'pending',
         trust_score: 92,
         icp_score: 88,
         score_breakdown: { icp: 90, freshness: 85, contact: 85, intent: 88, reachability: 82 }
