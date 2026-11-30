@@ -387,3 +387,35 @@ health true | DOM 161/161
 **LOOP5-18 (Supabase push) BLOCKED — kullanici girisi gerekiyor:**
 Postgres credentials/access token yok; 004 migration ya SUPABASE_ACCESS_TOKEN
 ile `supabase migration push` ya da dashboard SQL editor ile uygulanmali.
+
+
+---
+
+## TUR 12 - 2026-11-30 (LOOP6-19 gercek CI yesil + LOOP6-20 crawler testleri + LOOP6-21 MOJIBAKE FIX)
+
+**OPS - LOOP6-19 (ilk gercek CI kaniti):**
+- origin/main local'in ATASI cikti (merge-base = origin head) -> 8 loop commit'i
+  FAST-FORWARD push: b015b4a..8cd67ce (gecmis yazilmadi, guvenli)
+- 'Tests and Compliance Gates' run 46482267876: GH ACTIONS UZERINDE YEŞIL;
+  deploy-gate 'Release gate passed'. CI artik sadece simulasyon degil, gercek.
+
+**TESTER - LOOP6-20 bulgusu:**
+- Ilk route handler'da hatali API (post_value) fetch'i sonsuz askiya aldi -> test
+  yazimi askida kaldi -> post_data + finally-fulfill ile saglamlandi.
+- loadMasterQueue testleri 0 job buldu -> koku takibi:
+
+**LOOP6-21 - KOBUK MODALI BOS (kullanici gorunur bug):**
+- Sayfa sunucuya country=T%E2%94%9C%E2%95%9Dm%E2%94%9C%E2%95%9D (='T├╝m├╝') gonderiyordu!
+- Kok neden: frontend JS dosyalari bir donem cp857 ile yanlis kod cozulerek kaydedilmis.
+  5 JS dosyasinda 2428 karakter bozuk: panel.seed(1374), features(466),
+  crawler(326), dashboard(240), core(22).
+- Onarim: tools/repair_mojibake.py — high-glyph run'lari cp857->utf8 tersine cevirir;
+  once-decode-sonra-dogrula, box-drawing sifir kalinti; 'Tümü','Türkiye','İngiltere',
+  'Çalışıyor' kritik stringler dogru; COUNTRY_FLAGS anahtarlari artik DB ülke adlariyla
+  eslesiyor (worker kartlarindaki bayraklar/raporlar da duzeldi).
+- Dogrulama: node --check x5 + envanter 52fn + 13/13 frontend testi + DOM 161/161.
+- Kullanici etkisi: panel yenilenince metinler + kuyruk modalini dolduran default filtre
+  duzgune cikiyor; canli sunucu diskten okudugu icin restart GEREKMEDI.
+
+**Tur 12 gate:** pytest 106 passed | drift exit 0 | IYS exit 0 (10/10) |
+backup+quick_check OK | health true | DOM 161/161 (baseline yenilendi — bilgincel metin fix'i)

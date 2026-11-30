@@ -176,3 +176,78 @@ class TestPanelUiFlows:
             "document.getElementById('crawler-modal').classList.contains('hidden')"
         )
         assert errors == []
+
+
+@pytest.mark.skipif(not CHROMIUM_OK, reason="Playwright chromium kurulu değil")
+class TestPanelCrawlerDeep:
+    """LOOP6-20: crawler modal derin akışları — GERÇEK ağ isteği ATILMADAN."""
+
+    def test_submit_crawl_task_payload_and_toast(self, panel_page):
+        """submitCrawlTask'ın POST'u route interception ile yakalanır — gerçek
+        crawler TETİKLENMEZ (testler asla canlı site taramamalı)."""
+        page, errors = panel_page
+        captured = {}
+
+        def _capture(route):
+            try:
+                captured["payload"] = route.request.post_data
+            finally:
+                # Handler hata bile verse isteği mutlaka sonlandır (test askerisini önle)
+                route.fulfill(
+                    status=200, content_type="application/json",
+                    body=json.dumps({"ok": True, "job_id": "j-mock", "message": "mock"}),
+                )
+
+        page.route("**/api/crawler/start", _capture)
+        page.evaluate("openCrawlerModal()")
+        page.evaluate("submitCrawlTask()")
+        page.wait_for_timeout(500)
+        assert captured, "POST /api/crawler/start hiç yapılmadı"
+        payload = json.loads(captured["payload"])
+        assert "country" in payload and "sources" in payload
+        assert payload["target_count"] >= 1
+        # toast başarı bildirimi görünür olmalı
+        toast_text = page.evaluate(
+            "document.getElementById('toast-container')?.textContent || ''"
+        )
+        assert "tarama kuyruğu başlatıldı" in toast_text
+
+    def test_load_master_queue_populates_from_api(self, panel_page):
+        """İzole DB'nin kuyruğu REST'ten gelip tabloya basılmalı (LOOP6-21 sonrası
+        default 'Tümü' filtresi artık gerçek 'Tümü' — bozuk literal filtresiz)."""
+        page, errors = panel_page
+        page.evaluate("openCrawlerModal()")
+        page.evaluate("loadMasterQueue()")
+        page.wait_for_timeout(600)
+        jobs = page.evaluate("ALL_QUEUE_JOBS.length")
+        assert jobs > 0, "Kuyruk modalı boş — default filtre yine bozuk olabilir"
+        rows = page.evaluate("document.querySelectorAll('#modal-jobs-tbody tr').length")
+        assert rows > 0
+
+    def test_filter_queue_by_country(self, panel_page):
+        page, errors = panel_page
+        page.evaluate("openCrawlerModal()")
+        # select'in ilk gerçek ülke seçeneğini al ('Tümü' olmayan ilk değer)
+        chosen = page.evaluate(
+            "Array.from(document.getElementById('queue-filter-country').options)"
+            ".map(o => o.value).find(v => v !== 'Tümü')"
+        )
+        assert chosen, "Ülke seçeneği bulunamadı"
+        page.evaluate(f"loadMasterQueue({json.dumps(chosen)})")
+        page.wait_for_timeout(600)
+        countries = set(page.evaluate("ALL_QUEUE_JOBS.map(j => j.country)"))
+        assert countries == {chosen}
+
+    def test_render_parallel_workers_ui_custom(self, panel_page):
+        page, errors = panel_page
+        page.evaluate(
+            "renderParallelWorkersUI([{worker_id: 1, country: 'Türkiye', city: 'İstanbul',"
+            " industry: 'Yat', status: 'crawling', crawled: 42, target: 100, progress_pct: 42}])"
+        )
+        html = page.evaluate(
+            "document.getElementById('parallel-workers-container').innerHTML"
+        )
+        assert "Türkiye" in html
+        assert "42" in html
+        assert "animate-pulse" in html  # crawling durum göstergesi
+        assert errors == []

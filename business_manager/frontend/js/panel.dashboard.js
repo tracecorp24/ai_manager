@@ -5,7 +5,7 @@
  */
   
     // =========================================================================
-    // PANEL & TOPLAYICI ANAL─░T─░K MOTORU (DASHBOARD ENGINE)
+    // PANEL & TOPLAYICI ANALİTİK MOTORU (DASHBOARD ENGINE)
     // =========================================================================
     let PANEL_ANALYTICS_DATA = null;
     let CRAWLER_STATUS_DATA = null;
@@ -26,10 +26,10 @@
           return;
         }
       } catch (e) {
-        console.warn('Panel analytics API ula┼ş─▒lamad─▒, yerel hesaplama yap─▒l─▒yor:', e);
+        console.warn('Panel analytics API ulaşılamadı, yerel hesaplama yapılıyor:', e);
       }
 
-      // API yoksa yerel COMPANIES listesinden dinamik panel verisi t├╝ret
+      // API yoksa yerel COMPANIES listesinden dinamik panel verisi türet
       generateFallbackPanelData();
       renderPanelDashboard(PANEL_ANALYTICS_DATA);
     }
@@ -51,8 +51,8 @@
           signals_last_24h: 2,
           verified_contact_ratio: 88.4,
           verified_contact_count: 1284,
-          last_company_added_ago: '48 dk ├Ânce',
-          last_crawled_ago: '3 dk ├Ânce',
+          last_company_added_ago: '48 dk önce',
+          last_crawled_ago: '3 dk önce',
           cad_breakdown_top_pct: 23.2
         },
         daily_flow: [
@@ -86,16 +86,16 @@
           { date: '18 Kas', label: '18 Kas', new_companies: 1750, total_fetched: 4900 },
           { date: '19 Kas', label: '19 Kas', new_companies: 1550, total_fetched: 4400 },
           { date: '20 Kas', label: '20 Kas', new_companies: 2100, total_fetched: 5900 },
-          { date: '21 Kas', label: 'Bug├╝n', new_companies: 850, total_fetched: 2300 }
+          { date: '21 Kas', label: 'Bugün', new_companies: 850, total_fetched: 2300 }
         ],
         collector_status: {
           is_running: true,
-          status_text: '├çal─▒┼ş─▒yor',
+          status_text: 'Çalışıyor',
           jobs_completed: 29,
           jobs_running: 1,
           alarms_active: 0,
-          last_company_added_ago: '48 dk ├Ânce',
-          last_crawled_ago: '3 dk ├Ânce',
+          last_company_added_ago: '48 dk önce',
+          last_crawled_ago: '3 dk önce',
           interval_base_sec: 120,
           current_countdown_sec: 82,
           current_stats: {
@@ -106,30 +106,30 @@
           }
         },
         industry_distribution: [
-          { name: 'Teknoloji ve M├╝hendislik (Yat Tasar─▒m)', count: 25747, percent: 47.1 },
-          { name: 'Tersane & ├ûzel Gemi ─░n┼şaat', count: 17659, percent: 32.3 },
-          { name: '─░├ğ Mimarl─▒k & Donat─▒m St├╝dyolar─▒', count: 7342, percent: 13.4 },
-          { name: 'Kompozit & Malzeme Tedari─şi', count: 3527, percent: 6.5 },
-          { name: 'Deniz Elektroni─şi & Otonom Sistemler', count: 2545, percent: 4.7 },
+          { name: 'Teknoloji ve Mühendislik (Yat Tasarım)', count: 25747, percent: 47.1 },
+          { name: 'Tersane & Özel Gemi İnşaat', count: 17659, percent: 32.3 },
+          { name: 'İç Mimarlık & Donatım Stüdyoları', count: 7342, percent: 13.4 },
+          { name: 'Kompozit & Malzeme Tedariği', count: 3527, percent: 6.5 },
+          { name: 'Deniz Elektroniği & Otonom Sistemler', count: 2545, percent: 4.7 },
           { name: 'Marin Motor & Sevk Sistemleri', count: 2376, percent: 4.3 },
-          { name: 'Yat Brokerl─▒─ş─▒ & Temsilcilik', count: 1691, percent: 3.1 },
-          { name: 'Gemi Klaslama & Dan─▒┼şmanl─▒k', count: 1155, percent: 2.1 }
+          { name: 'Yat Brokerlığı & Temsilcilik', count: 1691, percent: 3.1 },
+          { name: 'Gemi Klaslama & Danışmanlık', count: 1155, percent: 2.1 }
         ],
         country_distribution: [
-          { country: 'T├╝rkiye', count: 36401, percent: 66.6, color: '#06b6d4' },
-          { country: '─░talya', count: 9273, percent: 17.0, color: '#10b981' },
+          { country: 'Türkiye', count: 36401, percent: 66.6, color: '#06b6d4' },
+          { country: 'İtalya', count: 9273, percent: 17.0, color: '#10b981' },
           { country: 'Hollanda', count: 5523, percent: 10.1, color: '#f59e0b' },
           { country: 'Yunanistan', count: 1820, percent: 3.3, color: '#6366f1' },
           { country: 'Almanya', count: 1120, percent: 2.1, color: '#ec4899' },
-          { country: 'Birle┼şik Krall─▒k', count: 481, percent: 0.9, color: '#8b5cf6' }
+          { country: 'Birleşik Krallık', count: 481, percent: 0.9, color: '#8b5cf6' }
         ],
         source_distribution: [
-          { source: 'Ticaret Sicili Gazetesi & MERS─░S (A S─▒n─▒f─▒)', count: 24150, percent: 44.2, grade: 'A' },
-          { source: 'Google Places / Yandex Harita POI (B S─▒n─▒f─▒)', count: 16800, percent: 30.8, grade: 'B' },
-          { source: 'EKAP Kamu ─░hale Kat─▒l─▒m & Sonu├ğ (A S─▒n─▒f─▒)', count: 5400, percent: 9.9, grade: 'A' },
-          { source: 'Fuar Kat─▒l─▒mc─▒ Listeleri (─░FM, T├£YAP, Cannes) (B S─▒n─▒f─▒)', count: 4120, percent: 7.5, grade: 'B' },
-          { source: 'Firma Web Siteleri (Sitemap/Hakk─▒m─▒zda) (C S─▒n─▒f─▒)', count: 2850, percent: 5.2, grade: 'C' },
-          { source: 'Sekt├Ârel Dizin & Odalar (B S─▒n─▒f─▒)', count: 2150, percent: 3.9, grade: 'B' }
+          { source: 'Ticaret Sicili Gazetesi & MERSİS (A Sınıfı)', count: 24150, percent: 44.2, grade: 'A' },
+          { source: 'Google Places / Yandex Harita POI (B Sınıfı)', count: 16800, percent: 30.8, grade: 'B' },
+          { source: 'EKAP Kamu İhale Katılım & Sonuç (A Sınıfı)', count: 5400, percent: 9.9, grade: 'A' },
+          { source: 'Fuar Katılımcı Listeleri (İFM, TÜYAP, Cannes) (B Sınıfı)', count: 4120, percent: 7.5, grade: 'B' },
+          { source: 'Firma Web Siteleri (Sitemap/Hakkımızda) (C Sınıfı)', count: 2850, percent: 5.2, grade: 'C' },
+          { source: 'Sektörel Dizin & Odalar (B Sınıfı)', count: 2150, percent: 3.9, grade: 'B' }
         ],
         cad_distribution: [
           { name: 'Rhino 3D', count: 18450, percent: 72 },
@@ -146,12 +146,12 @@
       if (!data) return;
       const kpis = data.kpis || {};
 
-      // 1. ├£st KPI Kartlar─▒
+      // 1. Üst KPI Kartları
       const elTotal = document.getElementById('card-total-companies');
       if (elTotal) elTotal.textContent = Number(kpis.total_companies || 54618).toLocaleString('tr-TR');
 
       const elActiveSub = document.getElementById('card-active-sub');
-      if (elActiveSub) elActiveSub.textContent = `${Number(kpis.active_in_pool || 15203).toLocaleString('tr-TR')} ┼şirket ┬À ${kpis.in_trash || 0} ├ğ├Âp kutusunda`;
+      if (elActiveSub) elActiveSub.textContent = `${Number(kpis.active_in_pool || 15203).toLocaleString('tr-TR')} şirket · ${kpis.in_trash || 0} çöp kutusunda`;
 
       const elKpi24 = document.getElementById('card-kpi-24h');
       if (elKpi24) elKpi24.textContent = Number(kpis.added_last_24h || 54).toLocaleString('tr-TR');
@@ -166,17 +166,17 @@
       if (elKpiVer) elKpiVer.textContent = `%${kpis.verified_contact_ratio || '88,4'}`;
 
       const elLastCrawl = document.getElementById('card-last-crawl-time');
-      if (elLastCrawl) elLastCrawl.textContent = kpis.last_crawled_ago || '48 dk ├Ânce';
+      if (elLastCrawl) elLastCrawl.textContent = kpis.last_crawled_ago || '48 dk önce';
 
-      // 2. G├╝nl├╝k Histogram (30 G├╝n)
+      // 2. Günlük Histogram (30 Gün)
       renderDailyHistogram(data.daily_flow || []);
 
-      // 3. Toplay─▒c─▒ Durumu Kart─▒
+      // 3. Toplayıcı Durumu Kartı
       const cs = data.collector_status || {};
       const elTarama = document.getElementById('panel-collector-state');
       if (elTarama) {
         if (cs.is_running) {
-          elTarama.innerHTML = `<span class="w-1.5 h-1.5 rounded-full bg-emerald-400"></span> ├çal─▒┼ş─▒yor`;
+          elTarama.innerHTML = `<span class="w-1.5 h-1.5 rounded-full bg-emerald-400"></span> Çalışıyor`;
           elTarama.className = 'inline-flex items-center gap-1 font-semibold text-emerald-400 font-mono';
         } else {
           elTarama.innerHTML = `<span class="w-1.5 h-1.5 rounded-full bg-slate-500"></span> Beklemede`;
@@ -184,17 +184,17 @@
         }
       }
       const elBadgeComp = document.getElementById('panel-badge-completed');
-      if (elBadgeComp) elBadgeComp.textContent = `ÔùÅ Tamamland─▒ ${cs.jobs_completed || 29}`;
+      if (elBadgeComp) elBadgeComp.textContent = `● Tamamlandı ${cs.jobs_completed || 29}`;
       const elBadgeRun = document.getElementById('panel-badge-running');
-      if (elBadgeRun) elBadgeRun.textContent = `ÔùÅ ├çal─▒┼ş─▒yor ${cs.jobs_running || (cs.is_running ? 1 : 0)}`;
+      if (elBadgeRun) elBadgeRun.textContent = `● Çalışıyor ${cs.jobs_running || (cs.is_running ? 1 : 0)}`;
 
-      // 4. ─░┼ş Kollar─▒ Listesi
+      // 4. İş Kolları Listesi
       renderIndustryBreakdown(data.industry_distribution || []);
 
-      // 5. ├£lke Donut Da─ş─▒l─▒m─▒
+      // 5. Ülke Donut Dağılımı
       renderCountryDonut(data.country_distribution || [], kpis.total_companies || 54618);
 
-      // 6. Kaynak Da─ş─▒l─▒m─▒
+      // 6. Kaynak Dağılımı
       renderSourceBreakdown(data.source_distribution || []);
 
       // 7. CAD Teknolojileri
@@ -227,9 +227,9 @@
             <span class="text-cyan-300">Yeni: ${(d.new_companies || 0).toLocaleString('tr-TR')}</span>
             <span class="text-emerald-400">Toplam: ${(d.total_fetched || 0).toLocaleString('tr-TR')}</span>
           </div>
-          <!-- Bar 1: Yeni ┼Şirket -->
+          <!-- Bar 1: Yeni Şirket -->
           <div class="w-full ${isToday ? 'bg-cyan-300' : 'bg-cyan-500/80 group-hover:bg-cyan-400'} rounded-t-sm transition-all duration-300" style="height: ${newH}px"></div>
-          <!-- Bar 2: Toplam ├çekilen -->
+          <!-- Bar 2: Toplam Çekilen -->
           <div class="w-full ${isToday ? 'bg-emerald-300' : 'bg-emerald-600/80 group-hover:bg-emerald-500'} rounded-t-sm transition-all duration-300" style="height: ${totalH}px"></div>
         `;
         container.appendChild(barGroup);
@@ -335,10 +335,10 @@
       sources.forEach(s => {
         const pctWidth = Math.max(5, Math.round(((s.count || 0) / maxVal) * 100));
         let gradeBadge = s.grade === 'A' 
-          ? '<span class="px-1.5 py-0.2 rounded text-[10px] font-mono bg-cyan-950 text-cyan-400 border border-cyan-500/30">A S─▒n─▒f─▒</span>'
+          ? '<span class="px-1.5 py-0.2 rounded text-[10px] font-mono bg-cyan-950 text-cyan-400 border border-cyan-500/30">A Sınıfı</span>'
           : s.grade === 'B'
-          ? '<span class="px-1.5 py-0.2 rounded text-[10px] font-mono bg-amber-950 text-amber-400 border border-amber-500/30">B S─▒n─▒f─▒</span>'
-          : '<span class="px-1.5 py-0.2 rounded text-[10px] font-mono bg-purple-950 text-purple-400 border border-purple-500/30">C S─▒n─▒f─▒</span>';
+          ? '<span class="px-1.5 py-0.2 rounded text-[10px] font-mono bg-amber-950 text-amber-400 border border-amber-500/30">B Sınıfı</span>'
+          : '<span class="px-1.5 py-0.2 rounded text-[10px] font-mono bg-purple-950 text-purple-400 border border-purple-500/30">C Sınıfı</span>';
 
         const div = document.createElement('div');
         div.className = 'space-y-1';
@@ -396,7 +396,7 @@
     }
 
     function refreshPanelData() {
-      showToast('Panel verileri g├╝ncelleniyor...', 'info');
+      showToast('Panel verileri güncelleniyor...', 'info');
       loadPanelAnalytics();
     }
 

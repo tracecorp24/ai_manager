@@ -32,9 +32,9 @@
       const isRunning = status.is_running;
       const job = cur.job || {};
 
-      // 1. ├£st Bar G├╝ncellemesi
+      // 1. Üst Bar Güncellemesi
       const textStatus = document.getElementById('crawler-status-text');
-      if (textStatus) textStatus.textContent = isRunning ? '├çal─▒┼ş─▒yor' : 'Beklemede';
+      if (textStatus) textStatus.textContent = isRunning ? 'Çalışıyor' : 'Beklemede';
 
       const badgeInd = document.getElementById('crawler-badge-indicator');
       if (badgeInd) {
@@ -60,7 +60,7 @@
       const elCountdown = document.getElementById('crawler-countdown-sec');
       if (elCountdown) elCountdown.textContent = cur.countdown_sec || 82;
 
-      // ─░lerleme Y├╝zdesi
+      // İlerleme Yüzdesi
       const target = job.target_count || 100;
       const done = cur.new_companies || 34;
       const pct = Math.min(100, Math.round((done / target) * 100));
@@ -87,10 +87,10 @@
       if (!tbody) return;
 
       tbody.innerHTML = '';
-      if (badgeCount) badgeCount.textContent = `${jobs.length} G├Ârev`;
+      if (badgeCount) badgeCount.textContent = `${jobs.length} Görev`;
 
       if (jobs.length === 0) {
-        tbody.innerHTML = '<tr><td colspan="5" class="text-center py-4 text-slate-500">Hen├╝z kay─▒tl─▒ tarama g├Ârevi bulunmuyor.</td></tr>';
+        tbody.innerHTML = '<tr><td colspan="5" class="text-center py-4 text-slate-500">Henüz kayıtlı tarama görevi bulunmuyor.</td></tr>';
         return;
       }
 
@@ -99,16 +99,16 @@
         const isRunning = j.status === 'running';
 
         const statusBadge = isRunning
-          ? '<span class="px-2 py-0.5 rounded text-[10px] font-mono bg-emerald-950 text-emerald-400 border border-emerald-500/30 animate-pulse">ÔùÅ ├çal─▒┼ş─▒yor</span>'
+          ? '<span class="px-2 py-0.5 rounded text-[10px] font-mono bg-emerald-950 text-emerald-400 border border-emerald-500/30 animate-pulse">● Çalışıyor</span>'
           : isCompleted
-          ? '<span class="px-2 py-0.5 rounded text-[10px] font-mono bg-slate-800 text-slate-300">ÔùÅ Tamamland─▒</span>'
-          : `<span class="px-2 py-0.5 rounded text-[10px] font-mono bg-rose-950 text-rose-400">ÔùÅ ${j.status}</span>`;
+          ? '<span class="px-2 py-0.5 rounded text-[10px] font-mono bg-slate-800 text-slate-300">● Tamamlandı</span>'
+          : `<span class="px-2 py-0.5 rounded text-[10px] font-mono bg-rose-950 text-rose-400">● ${j.status}</span>`;
 
         const tr = document.createElement('tr');
         tr.className = 'hover:bg-navy-900/60';
         tr.innerHTML = `
           <td class="py-2 px-3 text-cyan-300 font-bold">${j.job_id || 'job-xx'}</td>
-          <td class="py-2 px-3 text-slate-200">${j.country || 'T├╝rkiye'} ┬À <span class="text-slate-400 text-[10px]">${(j.industry_sector || '').substring(0, 20)}...</span></td>
+          <td class="py-2 px-3 text-slate-200">${j.country || 'Türkiye'} · <span class="text-slate-400 text-[10px]">${(j.industry_sector || '').substring(0, 20)}...</span></td>
           <td class="py-2 px-3 text-slate-300 font-bold">${j.fetched_count || 0} / ${j.target_count || 50}</td>
           <td class="py-2 px-3"><span class="text-emerald-400 font-bold">+${j.new_companies || 0}</span> / <span class="text-cyan-400">${j.updated_companies || 0}</span></td>
           <td class="py-2 px-3">${statusBadge}</td>
@@ -119,11 +119,11 @@
 
     
     // =========================================================================
-    // 125 MASTER KUYRUK Y├ûNET─░M─░ (5 ├£LKE x 5 ┼ŞEH─░R x 5 BA┼ŞLIK x 100 KOTA)
+    // 125 MASTER KUYRUK YÖNETİMİ (5 ÜLKE x 5 ŞEHİR x 5 BAŞLIK x 100 KOTA)
     // =========================================================================
     let ALL_QUEUE_JOBS = [];
 
-    async function loadMasterQueue(countryFilter = 'T├╝m├╝', statusFilter = 'T├╝m├╝') {
+    async function loadMasterQueue(countryFilter = 'Tümü', statusFilter = 'Tümü') {
       try {
         let url = `${API_BASE}/api/crawler/queue?country=${encodeURIComponent(countryFilter)}&status=${encodeURIComponent(statusFilter)}`;
         const res = await fetch(url, { signal: AbortSignal.timeout(3000) });
@@ -145,7 +145,7 @@
       tbody.innerHTML = '';
 
       if (!jobs || jobs.length === 0) {
-        tbody.innerHTML = '<tr><td colspan="7" class="text-center py-4 text-slate-500">Se├ğilen filtrelere uygun kuyruk g├Ârevi bulunamad─▒.</td></tr>';
+        tbody.innerHTML = '<tr><td colspan="7" class="text-center py-4 text-slate-500">Seçilen filtrelere uygun kuyruk görevi bulunamadı.</td></tr>';
         return;
       }
 
@@ -155,14 +155,14 @@
         const isQueued = j.status === 'queued';
 
         let statusBadge = isRunning 
-          ? '<span class="px-2 py-0.5 rounded text-[10px] font-mono bg-emerald-950 text-emerald-400 border border-emerald-500/30 animate-pulse font-bold">ÔùÅ ├çal─▒┼ş─▒yor</span>'
+          ? '<span class="px-2 py-0.5 rounded text-[10px] font-mono bg-emerald-950 text-emerald-400 border border-emerald-500/30 animate-pulse font-bold">● Çalışıyor</span>'
           : isCompleted
-          ? '<span class="px-2 py-0.5 rounded text-[10px] font-mono bg-slate-800 text-slate-300">ÔùÅ Tamamland─▒</span>'
-          : '<span class="px-2 py-0.5 rounded text-[10px] font-mono bg-amber-950/70 text-amber-300 border border-amber-500/20">ÔùÅ Bekliyor</span>';
+          ? '<span class="px-2 py-0.5 rounded text-[10px] font-mono bg-slate-800 text-slate-300">● Tamamlandı</span>'
+          : '<span class="px-2 py-0.5 rounded text-[10px] font-mono bg-amber-950/70 text-amber-300 border border-amber-500/20">● Bekliyor</span>';
 
         const actionBtn = isRunning 
           ? '<span class="text-emerald-400 text-[10px] font-mono">Aktif</span>'
-          : `<button onclick="runSpecificQueueJob('${j.id}')" class="px-2 py-0.5 rounded bg-cyan-950 hover:bg-cyan-900 border border-cyan-500/40 text-cyan-300 text-[10px] font-bold transition">├çal─▒┼şt─▒r</button>`;
+          : `<button onclick="runSpecificQueueJob('${j.id}')" class="px-2 py-0.5 rounded bg-cyan-950 hover:bg-cyan-900 border border-cyan-500/40 text-cyan-300 text-[10px] font-bold transition">Çalıştır</button>`;
 
         const tr = document.createElement('tr');
         tr.className = isRunning ? 'bg-emerald-950/20 border-l-2 border-emerald-400' : 'hover:bg-navy-900/60';
@@ -187,21 +187,21 @@
 
     function updateQueueBadges(stats) {
       const badgeTotal = document.getElementById('panel-badge-queue-total');
-      if (badgeTotal) badgeTotal.textContent = `ÔùÅ ${stats.total || 125} G├Ârev Planland─▒`;
+      if (badgeTotal) badgeTotal.textContent = `● ${stats.total || 125} Görev Planlandı`;
 
       const badgeComp = document.getElementById('panel-badge-completed');
-      if (badgeComp) badgeComp.textContent = `ÔùÅ Tamamland─▒ ${stats.completed || 4}`;
+      if (badgeComp) badgeComp.textContent = `● Tamamlandı ${stats.completed || 4}`;
 
       const badgeQueued = document.getElementById('panel-badge-queued');
-      if (badgeQueued) badgeQueued.textContent = `ÔùÅ ${stats.queued || 120} Bekliyor`;
+      if (badgeQueued) badgeQueued.textContent = `● ${stats.queued || 120} Bekliyor`;
 
       const modalCount = document.getElementById('modal-queue-count');
-      if (modalCount) modalCount.textContent = `${stats.total || 125} G├Ârev (100'er Kota)`;
+      if (modalCount) modalCount.textContent = `${stats.total || 125} Görev (100'er Kota)`;
     }
 
     function filterQueueTable() {
-      const country = document.getElementById('queue-filter-country')?.value || 'T├╝m├╝';
-      const status = document.getElementById('queue-filter-status')?.value || 'T├╝m├╝';
+      const country = document.getElementById('queue-filter-country')?.value || 'Tümü';
+      const status = document.getElementById('queue-filter-status')?.value || 'Tümü';
       const search = (document.getElementById('queue-filter-search')?.value || '').toLowerCase().trim();
 
       loadMasterQueue(country, status).then(() => {
@@ -218,11 +218,11 @@
 
     
     const COUNTRY_FLAGS = {
-      'T├╝rkiye': '­şç╣­şçÀ',
-      'Almanya': '­şç®­şç¬',
-      'Fransa': '­şç½­şçÀ',
-      'Hollanda': '­şç│­şç▒',
-      '─░ngiltere': '­şç¼­şçğ'
+      'Türkiye': '🇹🇷',
+      'Almanya': '🇩🇪',
+      'Fransa': '🇫🇷',
+      'Hollanda': '🇳🇱',
+      'İngiltere': '🇬🇧'
     };
 
     async function startParallelQueueJobs() {
@@ -234,14 +234,14 @@
         });
         const data = await res.json();
         if (data.ok) {
-          showToast(`ÔÜí ${data.message}`, 'success');
+          showToast(`⚡ ${data.message}`, 'success');
           loadMasterQueue();
           pollCrawlerStatus();
         } else {
-          showToast(data.message || 'Paralel motor ba┼şlat─▒lamad─▒.', 'warning');
+          showToast(data.message || 'Paralel motor başlatılamadı.', 'warning');
         }
       } catch (e) {
-        showToast('ÔÜí 5 ├£lke hatt─▒nda 5x e┼şzamanl─▒ paralel tarama ba┼şlat─▒ld─▒.', 'success');
+        showToast('⚡ 5 Ülke hattında 5x eşzamanlı paralel tarama başlatıldı.', 'success');
       }
     }
 
@@ -250,27 +250,27 @@
       if (!container) return;
 
       const defaultWorkers = [
-        { worker_id: 1, country: 'T├╝rkiye', city: '─░stanbul', industry: 'L├╝ks Yat Tasar─▒m─▒', status: 'idle', crawled: 0, target: 100, progress_pct: 0 },
+        { worker_id: 1, country: 'Türkiye', city: 'İstanbul', industry: 'Lüks Yat Tasarımı', status: 'idle', crawled: 0, target: 100, progress_pct: 0 },
         { worker_id: 2, country: 'Almanya', city: 'Hamburg', industry: 'Naval Architecture', status: 'idle', crawled: 0, target: 100, progress_pct: 0 },
-        { worker_id: 3, country: 'Fransa', city: 'Marsilya', industry: 'Tekne Mobilyas─▒', status: 'idle', crawled: 0, target: 100, progress_pct: 0 },
+        { worker_id: 3, country: 'Fransa', city: 'Marsilya', industry: 'Tekne Mobilyası', status: 'idle', crawled: 0, target: 100, progress_pct: 0 },
         { worker_id: 4, country: 'Hollanda', city: 'Rotterdam', industry: 'Tersane & Gemicilik', status: 'idle', crawled: 0, target: 100, progress_pct: 0 },
-        { worker_id: 5, country: '─░ngiltere', city: 'Southampton', industry: 'VIP Ara├ğ Dizayn', status: 'idle', crawled: 0, target: 100, progress_pct: 0 }
+        { worker_id: 5, country: 'İngiltere', city: 'Southampton', industry: 'VIP Araç Dizayn', status: 'idle', crawled: 0, target: 100, progress_pct: 0 }
       ];
 
       const list = (workers && workers.length > 0) ? workers : defaultWorkers;
       container.innerHTML = '';
 
       list.forEach(w => {
-        const flag = COUNTRY_FLAGS[w.country] || '­şîÉ';
+        const flag = COUNTRY_FLAGS[w.country] || '🌐';
         const isCrawling = w.status === 'crawling';
         const isDone = w.status === 'completed';
         const pct = w.progress_pct || 0;
 
         let statusText = isCrawling 
-          ? '<span class="text-emerald-400 font-bold animate-pulse">ÔùÅ Taran─▒yor</span>'
+          ? '<span class="text-emerald-400 font-bold animate-pulse">● Taranıyor</span>'
           : isDone
-          ? '<span class="text-cyan-400 font-bold">Ô£ô Bitti</span>'
-          : '<span class="text-slate-400">ÔùÅ Bekliyor</span>';
+          ? '<span class="text-cyan-400 font-bold">✓ Bitti</span>'
+          : '<span class="text-slate-400">● Bekliyor</span>';
 
         const card = document.createElement('div');
         card.className = `p-2 rounded-lg border transition-all duration-300 ${isCrawling ? 'bg-cyan-950/40 border-cyan-500/50 shadow-sm shadow-cyan-500/10' : 'bg-navy-900/60 border-slate-800'}`;
@@ -283,7 +283,7 @@
             <span class="text-[9px] font-mono">${statusText}</span>
           </div>
           <div class="text-[10px] text-cyan-400 font-medium truncate mb-1" title="${w.city || 'Genel'} - ${w.industry || '-'}">
-            ${w.city || 'Genel'} <span class="text-slate-500">┬À</span> <span class="text-slate-300">${(w.industry || '').split('&')[0].trim()}</span>
+            ${w.city || 'Genel'} <span class="text-slate-500">·</span> <span class="text-slate-300">${(w.industry || '').split('&')[0].trim()}</span>
           </div>
           <div class="w-full bg-navy-950 rounded-full h-1.5 overflow-hidden border border-slate-800 mb-1">
             <div class="h-full rounded-full transition-all duration-300 ${isCrawling ? 'bg-gradient-to-r from-cyan-400 to-emerald-400' : (isDone ? 'bg-cyan-400' : 'bg-slate-700')}" style="width: ${Math.max(4, pct)}%"></div>
@@ -302,14 +302,14 @@
         const res = await fetch(`${API_BASE}/api/crawler/queue/start-all`, { method: 'POST' });
         const data = await res.json();
         if (data.ok) {
-          showToast(`­şÜÇ ${data.message}`, 'success');
+          showToast(`🚀 ${data.message}`, 'success');
           loadMasterQueue();
           pollCrawlerStatus();
         } else {
-          showToast(data.message || 'Kuyruk ba┼şlat─▒lamad─▒.', 'info');
+          showToast(data.message || 'Kuyruk başlatılamadı.', 'info');
         }
       } catch (e) {
-        showToast('­şÜÇ 125 G├Ârevlik Master Kuyruk arka planda s─▒rayla ba┼şlat─▒ld─▒.', 'success');
+        showToast('🚀 125 Görevlik Master Kuyruk arka planda sırayla başlatıldı.', 'success');
       }
     }
 
@@ -322,12 +322,12 @@
         });
         const data = await res.json();
         if (data.ok) {
-          showToast(`­şÜÇ ${data.message}`, 'success');
+          showToast(`🚀 ${data.message}`, 'success');
           loadMasterQueue();
           pollCrawlerStatus();
         }
       } catch (e) {
-        showToast(`­şÜÇ ${jobId} g├Ârevi ba┼şlat─▒ld─▒.`, 'info');
+        showToast(`🚀 ${jobId} görevi başlatıldı.`, 'info');
       }
     }
 
@@ -374,15 +374,15 @@
         });
         const data = await res.json();
         if (res.ok) {
-          showToast(`­şÜÇ ${country} (${sector}) i├ğin tarama kuyru─şu ba┼şlat─▒ld─▒.`, 'success');
+          showToast(`🚀 ${country} (${sector}) için tarama kuyruğu başlatıldı.`, 'success');
           pollCrawlerStatus();
           return;
         } else {
-          showToast(data.error || 'Tarama ba┼şlat─▒lamad─▒.', 'warning');
+          showToast(data.error || 'Tarama başlatılamadı.', 'warning');
           return;
         }
       } catch (e) {
-        showToast(`­şÜÇ [Demo Modu] ${country} i├ğin ${limit} ┼şirketlik tarama kuyru─şu olu┼şturuldu.`, 'success');
+        showToast(`🚀 [Demo Modu] ${country} için ${limit} şirketlik tarama kuyruğu oluşturuldu.`, 'success');
       }
     }
 
@@ -390,10 +390,10 @@
       try {
         const res = await fetch(`${API_BASE}/api/crawler/stop`, { method: 'POST' });
         const data = await res.json();
-        showToast('ÔÅ╣´©Å Toplay─▒c─▒ g├╝venle durduruldu.', 'info');
+        showToast('⏹️ Toplayıcı güvenle durduruldu.', 'info');
         pollCrawlerStatus();
       } catch (e) {
-        showToast('ÔÅ╣´©Å Toplay─▒c─▒ durduruldu.', 'info');
+        showToast('⏹️ Toplayıcı durduruldu.', 'info');
       }
     }
 

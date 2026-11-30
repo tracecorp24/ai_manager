@@ -1,6 +1,6 @@
 {
   "$comment": "NautiGraph 5-ajan loop board. Durumlar: pending|in_progress|in_review|done|rejected|blocked",
-  "updated_at": "2026-11-30 (TUR 11)",
+  "updated_at": "2026-11-30 (TUR 12)",
   "cards": [
     {
       "id": "LOOP1-01",
@@ -340,6 +340,58 @@
         "Sonrası: check_schema_drift.py Postgres karşılaştırmalı moda yükseltilebilir"
       ],
       "files": []
+    },
+    {
+      "id": "LOOP6-19",
+      "title": "Gerçek GitHub Actions CI koşumunu doğrula (push + gh run watch)",
+      "owner": "OPS",
+      "created_by": "ARCHITECT",
+      "status": "done",
+      "revision_round": 0,
+      "notes": "origin/main local'in atasıydı (fast-forward, geçmiş yazılmadı). b015b4a..8cd67ce push edildi; 'Tests and Compliance Gates' run 46482267876 GH ACTIONS'TA YEŞİL — deploy-gate 'Release gate passed' (pytest + drift + İYS + backup + 6x node --check + envanter CI'da gerçekten koştu). Not: remote'ta iki eski deploy workflow'u daha var (GH Pages, CF Pages).",
+      "acceptance_criteria": [
+        "Push fast-forward, divergence yok — TAMAM",
+        "Tests and Compliance Gates koşumu yeşil (gh run watch --exit-status) — TAMAM"
+      ],
+      "files": []
+    },
+    {
+      "id": "LOOP6-20",
+      "title": "Crawler modal derin akış testleri (network'süz)",
+      "owner": "CODER",
+      "created_by": "ARCHITECT",
+      "status": "done",
+      "revision_round": 1,
+      "revision_notes": "TESTER bulgusu: ilk route handler'da yanlış API (post_value) fetch'i askıya aldı → post_data + garantili fulfill. loadMasterQueue testleri 0 job buldu → BUNUN KÖK NEDENİ LOOP6-21 mojibake bug'ıydı (default 'Tümü' filtresi bozuk literal). Fix sonrası 13/13 yeşil.",
+      "acceptance_criteria": [
+        "submitCrawlTask POST'u route interception ile yakalanır, gerçek crawler TETİKLENMEZ — TAMAM",
+        "loadMasterQueue + ülke filtresi + renderParallelWorkersUI testleri — TAMAM (13/13)"
+      ],
+      "files": [
+        "business_manager/tests/test_frontend_panel.py"
+      ]
+    },
+    {
+      "id": "LOOP6-21",
+      "title": "FRONTEND MOJIBAKE ONARIMI (kullanıcı görünür bug: kuyruk modalı boş)",
+      "owner": "CODER",
+      "created_by": "TESTER",
+      "status": "done",
+      "revision_round": 0,
+      "revision_notes": "KÖK NEDEN: frontend JS dosyaları cp857 ile yanlış kod çözülmüştü ('Tümü'→'T├╝m├╝'). CANLI ETKİ: panel kuyruk modalı default filtre mojibake gönderdiği için BOŞ görünüyor (HTTP trafiğinde %E2%94%9C... kanıtlı). Onarım: tools/repair_mojibake.py — high-glyph run'ları cp857→utf8 tersine çevirir; 5 dosyada 2428 karakter onarıldı, 0 kalıntı; node --check x5 + envanter + 13/13 test yeşil. Kullanıcı paneli yenilediğinde metinler düzgün.",
+      "acceptance_criteria": [
+        "panel.js/seed/features/dashboard/crawler: 0 box-drawing kalıntı — TAMAM",
+        "Kritik stringler ('Tümü','Türkiye','İngiltere','Çalışıyor') dosyada doğru — TAMAM",
+        "Kuyruk modalı default filtrede job listesi dolu (test kanıtlı) — TAMAM"
+      ],
+      "files": [
+        "tools/repair_mojibake.py",
+        "business_manager/frontend/js/panel.js",
+        "business_manager/frontend/js/panel.seed.js",
+        "business_manager/frontend/js/panel.features.js",
+        "business_manager/frontend/js/panel.dashboard.js",
+        "business_manager/frontend/js/panel.crawler.js"
+      ]
     }
   ]
 }

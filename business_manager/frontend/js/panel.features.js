@@ -5,7 +5,7 @@
  */
 
     // =========================================================================
-    // SEKME DE─Ş─░┼ŞT─░RME (TAB NAVIGATION)
+    // SEKME DEĞİŞTİRME (TAB NAVIGATION)
     // =========================================================================
     function switchTab(tab) {
       activeTab = tab;
@@ -36,7 +36,7 @@
     }
 
     // =========================================================================
-    // KE┼Ş─░F & F─░LTRELEME MOTORU (DISCOVERY ENGINE)
+    // KEŞİF & FİLTRELEME MOTORU (DISCOVERY ENGINE)
     // =========================================================================
     function applyFilters() {
       const search = (document.getElementById('filter-search')?.value || '').toLowerCase().trim();
@@ -107,7 +107,7 @@
       const counter = document.getElementById('results-counter');
       const navBadge = document.getElementById('nav-count-badge');
 
-      counter.textContent = `${companies.length} tekille┼ştirilmi┼ş t├╝zel ki┼şilik`;
+      counter.textContent = `${companies.length} tekilleştirilmiş tüzel kişilik`;
       navBadge.textContent = companies.length;
 
       if (companies.length === 0) {
@@ -144,18 +144,18 @@
               <div class="text-[11px] text-slate-400 truncate max-w-xs" title="${c.legal_name}">${c.legal_name}</div>
               <div class="flex items-center gap-2 mt-1 font-mono text-[10px] text-slate-500">
                 <span class="text-slate-400">VKN: ${c.vkn || 'Eksik'}</span>
-                <span>ÔÇó</span>
+                <span>•</span>
                 <span class="text-cyan-400/90">${c.domain || 'N/A'}</span>
               </div>
             </td>
             <td class="py-3.5 px-3">
               <span class="inline-flex items-center font-mono text-[11px] text-cyan-400 bg-navy-900 px-2 py-0.5 rounded border border-slate-800">${c.nace_code}</span>
               <div class="text-[11px] text-slate-300 mt-1">${c.district || c.province}, ${c.province}</div>
-              <div class="text-[10px] text-slate-500">${c.employee_band || '11-50'} ├ğal─▒┼şan</div>
+              <div class="text-[10px] text-slate-500">${c.employee_band || '11-50'} çalışan</div>
             </td>
             <td class="py-3.5 px-3">
               <div class="flex items-center gap-1">${sourceBadges}</div>
-              <div class="text-[10px] text-slate-400 mt-1 font-mono">G├╝ven %${c.trust_score}</div>
+              <div class="text-[10px] text-slate-400 mt-1 font-mono">Güven %${c.trust_score}</div>
             </td>
             <td class="py-3.5 px-3 max-w-[210px]">
               ${primarySignal ? `
@@ -172,7 +172,7 @@
                   <span class="w-1.5 h-1.5 rounded-full bg-emerald-400"></span>
                 </div>
               ` : '<span class="text-slate-500 text-[11px]">E-posta yok</span>'}
-              <div class="text-[10px] text-emerald-400/90 mt-0.5">Ô£ô ─░YS Tacir / KVKK</div>
+              <div class="text-[10px] text-emerald-400/90 mt-0.5">✓ İYS Tacir / KVKK</div>
             </td>
             <td class="py-3.5 pl-3 pr-4 text-right">
               <span class="inline-flex items-center justify-center font-mono text-sm font-bold px-2.5 py-1 rounded-xl border ${scoreColor}">
@@ -199,7 +199,7 @@
     }
 
     // =========================================================================
-    // F─░RMA KARTI ├çEKMECES─░ (COMPANY DETAIL DRAWER)
+    // FİRMA KARTI ÇEKMECESİ (COMPANY DETAIL DRAWER)
     // =========================================================================
     function openDrawer(companyId) {
       const c = COMPANIES.find(item => item.id === companyId);
@@ -227,47 +227,47 @@
       const content = document.getElementById('drawer-content');
 
       content.innerHTML = `
-        <!-- ICP Skor K─▒r─▒l─▒m─▒ -->
+        <!-- ICP Skor Kırılımı -->
         <div class="bg-navy-950/90 border border-slate-800 rounded-2xl p-4 space-y-3">
           <div class="flex items-center justify-between">
             <div>
-              <span class="text-[10px] font-mono uppercase text-cyan-400">B2B ICP Skorlama Form├╝l├╝</span>
-              <h3 class="text-sm font-semibold text-white mt-0.5">Bile┼şik Sat─▒n Alma Skoru</h3>
+              <span class="text-[10px] font-mono uppercase text-cyan-400">B2B ICP Skorlama Formülü</span>
+              <h3 class="text-sm font-semibold text-white mt-0.5">Bileşik Satın Alma Skoru</h3>
             </div>
             <div class="text-2xl font-bold font-mono text-cyan-400">${c.icp_score}<span class="text-xs text-slate-500">/100</span></div>
           </div>
           <p class="text-xs text-slate-300 bg-cyan-950/30 border border-cyan-500/20 rounded-xl p-3 leading-relaxed">
-            <strong class="text-cyan-300">Gerek├ğe:</strong> ${c.icp_reason || 'Hedef yat m├╝hendisli─şi dikeyinde.'}
+            <strong class="text-cyan-300">Gerekçe:</strong> ${c.icp_reason || 'Hedef yat mühendisliği dikeyinde.'}
           </p>
           <div class="grid grid-cols-2 gap-2 text-xs">
             <div class="bg-navy-900 p-2 rounded-lg border border-slate-800">
               <div class="flex justify-between text-[11px] text-slate-300"><span>ICP Uyumu (%30)</span><span class="font-mono text-white">${sb.icp || 90}</span></div>
             </div>
             <div class="bg-navy-900 p-2 rounded-lg border border-slate-800">
-              <div class="flex justify-between text-[11px] text-slate-300"><span>Veri Tazeli─şi (%20)</span><span class="font-mono text-white">${sb.freshness || 85}</span></div>
+              <div class="flex justify-between text-[11px] text-slate-300"><span>Veri Tazeliği (%20)</span><span class="font-mono text-white">${sb.freshness || 85}</span></div>
             </div>
             <div class="bg-navy-900 p-2 rounded-lg border border-slate-800">
-              <div class="flex justify-between text-[11px] text-slate-300"><span>─░leti┼şim Dolulu─şu (%20)</span><span class="font-mono text-white">${sb.contact || 80}</span></div>
+              <div class="flex justify-between text-[11px] text-slate-300"><span>İletişim Doluluğu (%20)</span><span class="font-mono text-white">${sb.contact || 80}</span></div>
             </div>
             <div class="bg-navy-900 p-2 rounded-lg border border-slate-800">
-              <div class="flex justify-between text-[11px] text-slate-300"><span>Sat─▒n Alma Niyeti (%20)</span><span class="font-mono text-white">${sb.intent || 85}</span></div>
+              <div class="flex justify-between text-[11px] text-slate-300"><span>Satın Alma Niyeti (%20)</span><span class="font-mono text-white">${sb.intent || 85}</span></div>
             </div>
           </div>
           <div class="pt-2 border-t border-slate-800/80 flex items-center gap-1.5 flex-wrap">
-            <span class="text-[11px] text-slate-400">Tespit Edilen CAD Y─▒─ş─▒n─▒:</span>
+            <span class="text-[11px] text-slate-400">Tespit Edilen CAD Yığını:</span>
             ${(c.tech_stack || []).map(t => `<span class="font-mono text-[10px] px-2 py-0.5 rounded bg-slate-800 text-slate-200">${t}</span>`).join('')}
           </div>
         </div>
 
-        <!-- ─░leti┼şim Bilgileri -->
+        <!-- İletişim Bilgileri -->
         <div class="space-y-2">
-          <h4 class="text-xs font-semibold uppercase tracking-wider text-slate-400">Do─şrulanm─▒┼ş ─░leti┼şim Kanallar─▒</h4>
+          <h4 class="text-xs font-semibold uppercase tracking-wider text-slate-400">Doğrulanmış İletişim Kanalları</h4>
           <div class="divide-y divide-slate-800 bg-navy-950/70 border border-slate-800 rounded-2xl overflow-hidden">
             ${(c.contacts || []).map(ct => `
               <div class="p-3 flex items-center justify-between text-xs">
                 <div>
                   <div class="font-mono text-slate-100 font-medium">${ct.value}</div>
-                  <div class="text-[11px] text-slate-400 mt-0.5">${ct.role_title || 'Yetkili'} ÔÇó ${ct.verification_method || 'Do─şrulanm─▒┼ş'}</div>
+                  <div class="text-[11px] text-slate-400 mt-0.5">${ct.role_title || 'Yetkili'} • ${ct.verification_method || 'Doğrulanmış'}</div>
                 </div>
                 <span class="px-2 py-0.5 rounded text-[10px] font-medium bg-emerald-500/10 text-emerald-300 border border-emerald-500/20">${ct.legal_basis || 'KVKK md. 5/2-f'}</span>
               </div>
@@ -277,7 +277,7 @@
 
         <!-- Niyet Sinyalleri -->
         <div class="space-y-2">
-          <h4 class="text-xs font-semibold uppercase tracking-wider text-slate-400">Sat─▒n Alma Niyeti Sinyalleri (Decay A─ş─▒rl─▒kl─▒)</h4>
+          <h4 class="text-xs font-semibold uppercase tracking-wider text-slate-400">Satın Alma Niyeti Sinyalleri (Decay Ağırlıklı)</h4>
           <div class="space-y-2">
             ${(c.signals || []).map(sig => `
               <div class="p-3 rounded-xl bg-indigo-950/25 border border-indigo-500/25 flex items-start justify-between gap-3">
@@ -302,7 +302,7 @@
     }
 
     // =========================================================================
-    // L─░STELER VE E-POSTA SEQUENCE MOTORU
+    // LİSTELER VE E-POSTA SEQUENCE MOTORU
     // =========================================================================
     function renderLists() {
       const container = document.getElementById('lists-container');
@@ -317,7 +317,7 @@
           </div>
           <h4 class="text-sm font-semibold text-white mt-2">${lst.name}</h4>
           <div class="flex items-center justify-between mt-3 pt-2 border-t border-slate-800/80">
-            <button onclick="triggerSequenceSend('step-1', '${lst.id}')" class="text-xs text-cyan-400 hover:text-cyan-300 font-medium">Sequence Ba┼şlat ÔåÆ</button>
+            <button onclick="triggerSequenceSend('step-1', '${lst.id}')" class="text-xs text-cyan-400 hover:text-cyan-300 font-medium">Sequence Başlat →</button>
             <span class="text-[10px] text-slate-500 font-mono">Aktif</span>
           </div>
         </div>
@@ -325,7 +325,7 @@
     }
 
     async function triggerSequenceSend(stepId, listId = null) {
-      showToast('E-Posta Sequence motoru ba┼şlat─▒l─▒yor...', 'info');
+      showToast('E-Posta Sequence motoru başlatılıyor...', 'info');
 
       try {
         const targetIds = listId
@@ -340,14 +340,14 @@
 
         if (res.ok) {
           const result = await res.json();
-          showToast(`Ô£ô ${result.sent_count} adet ki┼şiselle┼ştirilmi┼ş sequence e-postas─▒ ba┼şar─▒yla iletildi (SMTP 250 OK).`, 'success');
-          // Loglar─▒ g├╝ncelle
+          showToast(`✓ ${result.sent_count} adet kişiselleştirilmiş sequence e-postası başarıyla iletildi (SMTP 250 OK).`, 'success');
+          // Logları güncelle
           const logsRes = await fetch(`${API_BASE}/api/email-logs`);
           if (logsRes.ok) {
             EMAIL_LOGS = await logsRes.json();
             renderEmailLogs();
           }
-          // CRM F─▒rsatlar─▒n─▒ da g├╝ncelle
+          // CRM Fırsatlarını da güncelle
           const dealsRes = await fetch(`${API_BASE}/api/crm/deals`);
           if (dealsRes.ok) {
             CRM_DEALS = await dealsRes.json();
@@ -356,11 +356,11 @@
           return;
         }
       } catch (e) {
-        console.warn('Backend ba─şlant─▒s─▒z g├Ânderim:', e);
+        console.warn('Backend bağlantısız gönderim:', e);
       }
 
-      // Fallback sim├╝lasyon
-      showToast(`Ô£ô 2 adet ki┼şiselle┼ştirilmi┼ş e-posta sim├╝le edildi (SMTP 250 OK).`, 'success');
+      // Fallback simülasyon
+      showToast(`✓ 2 adet kişiselleştirilmiş e-posta simüle edildi (SMTP 250 OK).`, 'success');
     }
 
     function renderEmailLogs() {
@@ -368,26 +368,26 @@
       const counter = document.getElementById('email-logs-counter');
       if (!tbody) return;
 
-      counter.textContent = `${EMAIL_LOGS.length} G├Ânderim Kayd─▒`;
+      counter.textContent = `${EMAIL_LOGS.length} Gönderim Kaydı`;
 
       if (EMAIL_LOGS.length === 0) {
-        tbody.innerHTML = `<tr><td colspan="4" class="p-4 text-center text-slate-500">Hen├╝z sequence g├Ânderilmedi. "Sequence Ba┼şlat" butonunu kullan─▒n.</td></tr>`;
+        tbody.innerHTML = `<tr><td colspan="4" class="p-4 text-center text-slate-500">Henüz sequence gönderilmedi. "Sequence Başlat" butonunu kullanın.</td></tr>`;
         return;
       }
 
       tbody.innerHTML = EMAIL_LOGS.slice(0, 10).map(log => {
         const statusBadge = log.status === 'replied'
-          ? '<span class="px-2 py-0.5 rounded bg-emerald-500/20 text-emerald-300 font-mono text-[10px]">Cevapland─▒</span>'
+          ? '<span class="px-2 py-0.5 rounded bg-emerald-500/20 text-emerald-300 font-mono text-[10px]">Cevaplandı</span>'
           : log.status === 'opened'
-            ? '<span class="px-2 py-0.5 rounded bg-cyan-500/20 text-cyan-300 font-mono text-[10px]">A├ğ─▒ld─▒</span>'
+            ? '<span class="px-2 py-0.5 rounded bg-cyan-500/20 text-cyan-300 font-mono text-[10px]">Açıldı</span>'
             : log.status === 'opt_out'
-              ? '<span class="px-2 py-0.5 rounded bg-rose-500/20 text-rose-300 font-mono text-[10px]">─░YS Ret</span>'
-              : '<span class="px-2 py-0.5 rounded bg-slate-800 text-slate-300 font-mono text-[10px]">─░letildi (250 OK)</span>';
+              ? '<span class="px-2 py-0.5 rounded bg-rose-500/20 text-rose-300 font-mono text-[10px]">İYS Ret</span>'
+              : '<span class="px-2 py-0.5 rounded bg-slate-800 text-slate-300 font-mono text-[10px]">İletildi (250 OK)</span>';
 
         return `
           <tr>
             <td class="py-2.5 px-3">
-              <div class="font-semibold text-slate-200">${log.company_name || 'Denizcilik ┼Şirketi'}</div>
+              <div class="font-semibold text-slate-200">${log.company_name || 'Denizcilik Şirketi'}</div>
               <div class="text-[11px] text-cyan-400 font-mono">${log.recipient_email}</div>
             </td>
             <td class="py-2.5 px-3 max-w-xs truncate text-slate-300" title="${log.rendered_subject}">
@@ -395,7 +395,7 @@
             </td>
             <td class="py-2.5 px-2">${statusBadge}</td>
             <td class="py-2.5 px-3 text-right space-x-1">
-              <button onclick="simulateEmailAction('${log.id}', 'open')" class="text-[10px] px-2 py-0.5 rounded bg-slate-800 hover:bg-slate-700 text-slate-300">A├ğ─▒ld─▒ ─░┼şaretle</button>
+              <button onclick="simulateEmailAction('${log.id}', 'open')" class="text-[10px] px-2 py-0.5 rounded bg-slate-800 hover:bg-slate-700 text-slate-300">Açıldı İşaretle</button>
               <button onclick="simulateEmailAction('${log.id}', 'reply')" class="text-[10px] px-2 py-0.5 rounded bg-emerald-950 hover:bg-emerald-900 text-emerald-300">Cevap Geldi</button>
               <button onclick="simulateEmailAction('${log.id}', 'opt_out')" class="text-[10px] px-2 py-0.5 rounded bg-rose-950 hover:bg-rose-900 text-rose-300">Opt-Out</button>
             </td>
@@ -412,7 +412,7 @@
           body: jsonStringify({ action })
         });
         if (res.ok) {
-          showToast(`E-posta durumu g├╝ncellendi: ${action}`, 'success');
+          showToast(`E-posta durumu güncellendi: ${action}`, 'success');
           const logsRes = await fetch(`${API_BASE}/api/email-logs`);
           if (logsRes.ok) EMAIL_LOGS = await logsRes.json();
           renderEmailLogs();
@@ -425,14 +425,14 @@
         }
       } catch (e) {}
 
-      showToast(`Eylem ger├ğekle┼ştirildi: ${action}`, 'info');
+      showToast(`Eylem gerçekleştirildi: ${action}`, 'info');
     }
 
     // =========================================================================
     // CRM KANBAN & FIRSAT MOTORU (BUSINESS MANAGER ENTEGRASYONU)
     // =========================================================================
     function renderCRMDeals() {
-      const stages = ['Yeni', '─░leti┼şim Kuruldu', 'Demo/Ke┼şif', 'Teklif Verildi', 'Kazan─▒ld─▒'];
+      const stages = ['Yeni', 'İletişim Kuruldu', 'Demo/Keşif', 'Teklif Verildi', 'Kazanıldı'];
       let totalPipeline = 0;
 
       stages.forEach(stage => {
@@ -448,18 +448,18 @@
 
         if (colContainer) {
           if (dealsInStage.length === 0) {
-            colContainer.innerHTML = `<div class="p-4 text-center text-slate-500 text-[11px] border border-dashed border-slate-800 rounded-xl">Bu a┼şamada kart yok</div>`;
+            colContainer.innerHTML = `<div class="p-4 text-center text-slate-500 text-[11px] border border-dashed border-slate-800 rounded-xl">Bu aşamada kart yok</div>`;
           } else {
             colContainer.innerHTML = dealsInStage.map(d => `
               <div class="glass-panel p-3.5 rounded-xl border border-slate-800 space-y-2 hover:border-cyan-500/40 transition">
                 <div class="flex items-start justify-between gap-2">
                   <h4 class="text-xs font-semibold text-white leading-snug">${d.title}</h4>
-                  <span class="font-mono text-xs font-bold text-emerald-400 shrink-0">${Number(d.value_amount).toLocaleString('tr-TR')} ${d.currency || 'Ôé¼'}</span>
+                  <span class="font-mono text-xs font-bold text-emerald-400 shrink-0">${Number(d.value_amount).toLocaleString('tr-TR')} ${d.currency || '€'}</span>
                 </div>
-                <div class="text-[11px] text-cyan-300 font-medium">${d.company_name || '┼Şirket'}</div>
-                <p class="text-[10px] text-slate-400 leading-tight">${d.proposal_scope || 'M├╝hendislik ve Tasar─▒m Hizmeti'}</p>
+                <div class="text-[11px] text-cyan-300 font-medium">${d.company_name || 'Şirket'}</div>
+                <p class="text-[10px] text-slate-400 leading-tight">${d.proposal_scope || 'Mühendislik ve Tasarım Hizmeti'}</p>
                 
-                <!-- A┼şama De─şi┼ştirme Men├╝s├╝ -->
+                <!-- Aşama Değiştirme Menüsü -->
                 <div class="flex items-center justify-between pt-2 border-t border-slate-800/80">
                   <span class="text-[10px] text-slate-500">${d.assigned_to || 'Emin A.'}</span>
                   <select onchange="updateDealStage('${d.id}', this.value)" class="bg-navy-950 border border-slate-800 rounded px-1.5 py-0.5 text-[10px] text-slate-300">
@@ -473,7 +473,7 @@
       });
 
       const totalValEl = document.getElementById('crm-total-value');
-      if (totalValEl) totalValEl.textContent = `${totalPipeline.toLocaleString('tr-TR')} Ôé¼`;
+      if (totalValEl) totalValEl.textContent = `${totalPipeline.toLocaleString('tr-TR')} €`;
       const navDealBadge = document.getElementById('nav-deal-badge');
       if (navDealBadge) navDealBadge.textContent = CRM_DEALS.length;
     }
@@ -486,7 +486,7 @@
           body: jsonStringify({ stage: newStage })
         });
         if (res.ok) {
-          showToast(`F─▒rsat '${newStage}' a┼şamas─▒na ta┼ş─▒nd─▒.`, 'success');
+          showToast(`Fırsat '${newStage}' aşamasına taşındı.`, 'success');
           const dealsRes = await fetch(`${API_BASE}/api/crm/deals`);
           if (dealsRes.ok) CRM_DEALS = await dealsRes.json();
           renderCRMDeals();
@@ -497,7 +497,7 @@
       const deal = CRM_DEALS.find(d => d.id === dealId);
       if (deal) deal.stage = newStage;
       renderCRMDeals();
-      showToast(`F─▒rsat '${newStage}' a┼şamas─▒na ta┼ş─▒nd─▒.`, 'success');
+      showToast(`Fırsat '${newStage}' aşamasına taşındı.`, 'success');
     }
 
     function openDealModalForCompany(cid) {
@@ -520,7 +520,7 @@
       const scope = document.getElementById('modal-deal-scope').value.trim();
 
       if (!title) {
-        showToast('L├╝tfen anla┼şma ba┼şl─▒─ş─▒ girin.', 'warning');
+        showToast('Lütfen anlaşma başlığı girin.', 'warning');
         return;
       }
 
@@ -531,7 +531,7 @@
           body: jsonStringify({ company_id: cid, title, value_amount: amount, stage, proposal_scope: scope })
         });
         if (res.ok) {
-          showToast('Yeni CRM f─▒rsat─▒ boru hatt─▒na eklendi.', 'success');
+          showToast('Yeni CRM fırsatı boru hattına eklendi.', 'success');
           document.getElementById('deal-modal').classList.add('hidden');
           const dealsRes = await fetch(`${API_BASE}/api/crm/deals`);
           if (dealsRes.ok) CRM_DEALS = await dealsRes.json();
@@ -545,7 +545,7 @@
       CRM_DEALS.push({
         id: `deal-${Date.now()}`,
         company_id: cid,
-        company_name: COMPANIES.find(c => c.id === cid)?.short_name || '┼Şirket',
+        company_name: COMPANIES.find(c => c.id === cid)?.short_name || 'Şirket',
         title,
         value_amount: amount,
         stage,
@@ -555,12 +555,12 @@
       document.getElementById('deal-modal').classList.add('hidden');
       renderCRMDeals();
       switchTab('crm');
-      showToast('Yeni CRM f─▒rsat─▒ eklendi.', 'success');
+      showToast('Yeni CRM fırsatı eklendi.', 'success');
     }
 
     function createDealsFromSelected() {
       if (selectedCompanyIds.size === 0) {
-        showToast('L├╝tfen ├Ânce tablodan en az bir firma se├ğin.', 'warning');
+        showToast('Lütfen önce tablodan en az bir firma seçin.', 'warning');
         return;
       }
       selectedCompanyIds.forEach(cid => {
@@ -570,30 +570,30 @@
             id: `deal-${Date.now()}-${cid}`,
             company_id: cid,
             company_name: c.short_name,
-            title: `${c.short_name} - Yeni ─░┼ş F─▒rsat─▒`,
+            title: `${c.short_name} - Yeni İş Fırsatı`,
             value_amount: 50000,
             stage: 'Yeni',
             currency: 'EUR',
-            proposal_scope: 'Denizcilik Tasar─▒m & M├╝hendislik Hizmeti'
+            proposal_scope: 'Denizcilik Tasarım & Mühendislik Hizmeti'
           });
         }
       });
       renderCRMDeals();
-      showToast(`${selectedCompanyIds.size} firma CRM boru hatt─▒na aktar─▒ld─▒.`, 'success');
+      showToast(`${selectedCompanyIds.size} firma CRM boru hattına aktarıldı.`, 'success');
       switchTab('crm');
     }
 
     // =========================================================================
-    // VER─░ SA─ŞLI─ŞI & DEDUP KUYRU─ŞU (ENTITY RESOLUTION)
+    // VERİ SAĞLIĞI & DEDUP KUYRUĞU (ENTITY RESOLUTION)
     // =========================================================================
     function renderDedupQueue() {
       const container = document.getElementById('dedup-queue-container');
       if (!container) return;
       document.getElementById('nav-queue-badge').textContent = DEDUP_QUEUE.length;
-      document.getElementById('health-queue-count').textContent = `${DEDUP_QUEUE.length} ├çift`;
+      document.getElementById('health-queue-count').textContent = `${DEDUP_QUEUE.length} Çift`;
 
       if (DEDUP_QUEUE.length === 0) {
-        container.innerHTML = `<div class="p-6 text-center text-slate-500">T├╝m m├╝kerrer kay─▒tlar tekille┼ştirildi! Kuyruk bo┼ş.</div>`;
+        container.innerHTML = `<div class="p-6 text-center text-slate-500">Tüm mükerrer kayıtlar tekilleştirildi! Kuyruk boş.</div>`;
         return;
       }
 
@@ -605,21 +605,21 @@
           </div>
           <div class="grid grid-cols-1 md:grid-cols-2 gap-3 text-xs">
             <div class="p-3 rounded-lg bg-navy-900 border border-emerald-500/30">
-              <span class="text-[10px] font-mono text-emerald-400 uppercase">Do─şrulanm─▒┼ş Ana Kay─▒t (Sol)</span>
+              <span class="text-[10px] font-mono text-emerald-400 uppercase">Doğrulanmış Ana Kayıt (Sol)</span>
               <div class="font-semibold text-white mt-1">${dq.left.name}</div>
               <div class="text-[11px] text-slate-400 mt-0.5">${dq.left.source}</div>
               <div class="text-[10px] text-slate-500 mt-1">${dq.left.address || ''}</div>
             </div>
             <div class="p-3 rounded-lg bg-navy-900 border border-amber-500/30">
-              <span class="text-[10px] font-mono text-amber-400 uppercase">┼Ş├╝pheli M├╝kerrer (Sa─ş)</span>
+              <span class="text-[10px] font-mono text-amber-400 uppercase">Şüpheli Mükerrer (Sağ)</span>
               <div class="font-semibold text-white mt-1">${dq.right.name}</div>
               <div class="text-[11px] text-slate-400 mt-0.5">${dq.right.source}</div>
               <div class="text-[10px] text-slate-500 mt-1">${dq.right.address || ''}</div>
             </div>
           </div>
           <div class="flex justify-end gap-2 pt-1">
-            <button onclick="resolveDedup('${dq.id}', 'reject')" class="px-3 py-1.5 rounded-lg text-xs bg-slate-800 hover:bg-slate-700 text-slate-300 transition">Ayr─▒ Firma Olarak B─▒rak</button>
-            <button onclick="resolveDedup('${dq.id}', 'merge')" class="px-3 py-1.5 rounded-lg text-xs font-semibold bg-emerald-600 hover:bg-emerald-500 text-white transition">Birle┼ştir (Merge into VKN)</button>
+            <button onclick="resolveDedup('${dq.id}', 'reject')" class="px-3 py-1.5 rounded-lg text-xs bg-slate-800 hover:bg-slate-700 text-slate-300 transition">Ayrı Firma Olarak Bırak</button>
+            <button onclick="resolveDedup('${dq.id}', 'merge')" class="px-3 py-1.5 rounded-lg text-xs font-semibold bg-emerald-600 hover:bg-emerald-500 text-white transition">Birleştir (Merge into VKN)</button>
           </div>
         </div>
       `).join('');
@@ -635,23 +635,23 @@
         if (res.ok) {
           DEDUP_QUEUE = DEDUP_QUEUE.filter(q => q.id !== dqId);
           renderDedupQueue();
-          showToast(`Tekille┼ştirme eylemi uyguland─▒: ${action === 'merge' ? 'Birle┼ştirildi' : 'Reddedildi'}`, 'success');
+          showToast(`Tekilleştirme eylemi uygulandı: ${action === 'merge' ? 'Birleştirildi' : 'Reddedildi'}`, 'success');
           return;
         }
       } catch (e) {}
 
       DEDUP_QUEUE = DEDUP_QUEUE.filter(q => q.id !== dqId);
       renderDedupQueue();
-      showToast('Tekille┼ştirme eylemi uyguland─▒.', 'success');
+      showToast('Tekilleştirme eylemi uygulandı.', 'success');
     }
 
     // =========================================================================
-    // CSV DI┼ŞA AKTARMA (EXPORT)
+    // CSV DIŞA AKTARMA (EXPORT)
     // =========================================================================
     function exportCSV() {
       if (isConnectedToBackend) {
         window.location.href = `${API_BASE}/api/export/csv`;
-        showToast('CSV d─▒┼şa aktar─▒m─▒ ba┼şlat─▒ld─▒.', 'success');
+        showToast('CSV dışa aktarımı başlatıldı.', 'success');
         return;
       }
 
@@ -677,11 +677,11 @@
       a.click();
       document.body.removeChild(a);
       URL.revokeObjectURL(url);
-      showToast('CSV dosyas─▒ indirildi.', 'success');
+      showToast('CSV dosyası indirildi.', 'success');
     }
 
     // =========================================================================
-    // YARDIMCI VE B─░LD─░R─░M FONKS─░YONLARI
+    // YARDIMCI VE BİLDİRİM FONKSİYONLARI
     // =========================================================================
     function showToast(message, type = 'info') {
       const container = document.getElementById('toast-container');
@@ -708,7 +708,7 @@
 
     async function addSelectedToList() {
       if (selectedCompanyIds.size === 0) {
-        showToast('L├╝tfen ├Ânce tablodan en az bir firma se├ğin.', 'warning');
+        showToast('Lütfen önce tablodan en az bir firma seçin.', 'warning');
         return;
       }
       const targetList = SAVED_LISTS[0];
@@ -725,7 +725,7 @@
           body: jsonStringify({ company_ids: ids })
         });
         if (res.ok) {
-          showToast(`Ô£ô ${ids.length} firma '${targetList.name}' listesine aktar─▒ld─▒.`, 'success');
+          showToast(`✓ ${ids.length} firma '${targetList.name}' listesine aktarıldı.`, 'success');
           const listsRes = await fetch(`${API_BASE}/api/lists`);
           if (listsRes.ok) SAVED_LISTS = await listsRes.json();
           renderLists();
@@ -737,7 +737,7 @@
         if (!targetList.companyIds.includes(id)) targetList.companyIds.push(id);
       });
       renderLists();
-      showToast(`${ids.length} firma hedef listesine aktar─▒ld─▒.`, 'success');
+      showToast(`${ids.length} firma hedef listesine aktarıldı.`, 'success');
     }
 
     function openNewListModal() {
@@ -751,7 +751,7 @@
       const name = document.getElementById('modal-list-name').value.trim();
       const type = document.getElementById('modal-list-type').value;
       if (!name) {
-        showToast('L├╝tfen liste ad─▒ girin.', 'warning');
+        showToast('Lütfen liste adı girin.', 'warning');
         return;
       }
       const selectedIds = Array.from(selectedCompanyIds);
@@ -763,7 +763,7 @@
           body: jsonStringify({ name, type, company_ids: selectedIds })
         });
         if (res.ok) {
-          showToast(`Ô£ô '${name}' listesi olu┼şturuldu (${selectedIds.length} firma aktar─▒ld─▒).`, 'success');
+          showToast(`✓ '${name}' listesi oluşturuldu (${selectedIds.length} firma aktarıldı).`, 'success');
           document.getElementById('list-modal').classList.add('hidden');
           const listsRes = await fetch(`${API_BASE}/api/lists`);
           if (listsRes.ok) SAVED_LISTS = await listsRes.json();
@@ -775,7 +775,7 @@
       SAVED_LISTS.push({ id: `lst-${Date.now()}`, name, type, companyIds: selectedIds, count: selectedIds.length });
       document.getElementById('list-modal').classList.add('hidden');
       renderLists();
-      showToast(`'${name}' listesi olu┼şturuldu.`, 'success');
+      showToast(`'${name}' listesi oluşturuldu.`, 'success');
     }
 
     function openNewCompanyModal() {
@@ -797,7 +797,7 @@
       const email = document.getElementById('modal-comp-email').value.trim();
 
       if (!legalName) {
-        showToast('┼Şirket resmi ├╝nvan─▒ zorunludur.', 'warning');
+        showToast('Şirket resmi ünvanı zorunludur.', 'warning');
         return;
       }
 
@@ -823,7 +823,7 @@
         });
         const data = await res.json();
         if (res.ok) {
-          showToast(`Ô£ô '${shortName}' sisteme eklendi ve VKN do─şrulamas─▒ yap─▒ld─▒.`, 'success');
+          showToast(`✓ '${shortName}' sisteme eklendi ve VKN doğrulaması yapıldı.`, 'success');
           document.getElementById('company-modal').classList.add('hidden');
           await loadAllData();
           applyFilters();
@@ -888,10 +888,10 @@
           body: jsonStringify(payload)
         });
         if (res.ok) {
-          showToast(`Ô£ô SMTP ayarlar─▒ kaydedildi (Mod: ${mode === 'live' ? 'Canl─▒ Sunucu' : 'Sandbox Sim├╝lasyonu'}).`, 'success');
+          showToast(`✓ SMTP ayarları kaydedildi (Mod: ${mode === 'live' ? 'Canlı Sunucu' : 'Sandbox Simülasyonu'}).`, 'success');
           return;
         }
       } catch (e) {}
 
-      showToast('SMTP ayarlar─▒ kaydedildi.', 'success');
+      showToast('SMTP ayarları kaydedildi.', 'success');
     }

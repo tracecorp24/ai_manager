@@ -20,7 +20,7 @@
       : 'http://127.0.0.1:8765';
 
     // =========================================================================
-    // BA┼ŞLANGI├ç Y├£KLEMES─░ (HYBRID: REST API + LOCAL FALLBACK)
+    // BAŞLANGIÇ YÜKLEMESİ (HYBRID: REST API + LOCAL FALLBACK)
     // =========================================================================
     window.addEventListener('DOMContentLoaded', async () => {
       await loadAllData();
@@ -57,7 +57,7 @@
           return;
         }
       } catch (e) {
-        console.warn('Backend API ba─şlant─▒s─▒ sa─şlanamad─▒, yerel tohum verisi kullan─▒l─▒yor:', e);
+        console.warn('Backend API bağlantısı sağlanamadı, yerel tohum verisi kullanılıyor:', e);
       }
 
       // Fallback: Yerel demo verisi

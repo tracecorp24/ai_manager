@@ -7,17 +7,17 @@
       COMPANIES = [
         {
                 "id": "cmp-01",
-                "legal_name": "AEGEAN NAVAL ARCHITECTURE VE YAT TASARIM M├£HEND─░SL─░K A.┼Ş.",
+                "legal_name": "AEGEAN NAVAL ARCHITECTURE VE YAT TASARIM MÜHENDİSLİK A.Ş.",
                 "short_name": "Aegean Naval Architecture",
                 "vkn": "0081492831",
                 "mersis_no": "0008149283100001",
                 "domain": "aegeannaval.com.tr",
                 "nace_code": "71.12",
-                "nace_desc": "Deniz m├╝hendisli─şi, naval mimari & s├╝peryat tasar─▒m─▒",
-                "province": "─░stanbul",
+                "nace_desc": "Deniz mühendisliği, naval mimari & süperyat tasarımı",
+                "province": "İstanbul",
                 "district": "Tuzla",
                 "employee_band": "11-50",
-                "employee_est": "34 M├╝hendis & Tasar─▒mc─▒",
+                "employee_est": "34 Mühendis & Tasarımcı",
                 "trust_score": 96,
                 "icp_score": 94,
                 "score_breakdown": {
@@ -35,17 +35,17 @@
                 "signals": [
                         {
                                 "type": "Fuar",
-                                "label": "Monaco Yacht Show '26 Kat─▒l─▒mc─▒s─▒",
-                                "date": "18 g├╝n ├Ânce",
-                                "detail": "Designer Gallery stand─▒nda 48m Explorer konsepti tan─▒tt─▒",
-                                "occurred_at": "18 g├╝n ├Ânce"
+                                "label": "Monaco Yacht Show '26 Katılımcısı",
+                                "date": "18 gün önce",
+                                "detail": "Designer Gallery standında 48m Explorer konsepti tanıttı",
+                                "occurred_at": "18 gün önce"
                         },
                         {
                                 "type": "Kariyer",
-                                "label": "K─▒demli Naval Architect (Rhino 3D / Orca3D)",
-                                "date": "9 g├╝n ├Ânce",
-                                "detail": "Kariyer sayfas─▒nda 2 yeni hidrodinamik uzman ilan─▒ a├ğ─▒ld─▒",
-                                "occurred_at": "9 g├╝n ├Ânce"
+                                "label": "Kıdemli Naval Architect (Rhino 3D / Orca3D)",
+                                "date": "9 gün önce",
+                                "detail": "Kariyer sayfasında 2 yeni hidrodinamik uzman ilanı açıldı",
+                                "occurred_at": "9 gün önce"
                         }
                 ],
                 "contacts": [
@@ -54,22 +54,22 @@
                                 "value": "info@aegeannaval.com.tr",
                                 "verified": true,
                                 "smtp": "SMTP 250 OK",
-                                "iys": "Tacir / Me┼şru Menfaat",
+                                "iys": "Tacir / Meşru Menfaat",
                                 "confidence": 0.98,
                                 "role_title": "Yetkili",
                                 "verification_method": "SMTP 250 OK",
-                                "legal_basis": "Tacir / Me┼şru Menfaat",
+                                "legal_basis": "Tacir / Meşru Menfaat",
                                 "is_verified": 1
                         },
                         {
                                 "type": "email",
                                 "value": "k.yilmaz@aegeannaval.com.tr",
-                                "role": "Kurucu Ba┼ş Mimar",
+                                "role": "Kurucu Baş Mimar",
                                 "verified": true,
                                 "smtp": "SMTP 250 OK",
                                 "iys": "KVKK md.5/2-f",
                                 "confidence": 0.94,
-                                "role_title": "Kurucu Ba┼ş Mimar",
+                                "role_title": "Kurucu Baş Mimar",
                                 "verification_method": "SMTP 250 OK",
                                 "legal_basis": "KVKK md.5/2-f",
                                 "is_verified": 1
@@ -79,47 +79,47 @@
                                 "value": "+90 216 494 82 10",
                                 "verified": true,
                                 "smtp": "E.164 Sabit Hat",
-                                "iys": "Kamuya A├ğ─▒k Sicil",
+                                "iys": "Kamuya Açık Sicil",
                                 "confidence": 0.99,
                                 "role_title": "Yetkili",
                                 "verification_method": "E.164 Sabit Hat",
-                                "legal_basis": "Kamuya A├ğ─▒k Sicil",
+                                "legal_basis": "Kamuya Açık Sicil",
                                 "is_verified": 1
                         },
                         {
                                 "type": "address",
-                                "value": "Evliya ├çelebi Mah. Tersaneler Cad. No:42 Tuzla / ─░stanbul",
+                                "value": "Evliya Çelebi Mah. Tersaneler Cad. No:42 Tuzla / İstanbul",
                                 "verified": true,
-                                "smtp": "Geocode Do─şrulanm─▒┼ş",
+                                "smtp": "Geocode Doğrulanmış",
                                 "iys": "Ticaret Sicili",
                                 "confidence": 1,
                                 "role_title": "Yetkili",
-                                "verification_method": "Geocode Do─şrulanm─▒┼ş",
+                                "verification_method": "Geocode Doğrulanmış",
                                 "legal_basis": "Ticaret Sicili",
                                 "is_verified": 1
                         }
                 ],
                 "evidences": [
                         {
-                                "source": "Ticaret Sicili Gazetesi (Say─▒: 11142)",
+                                "source": "Ticaret Sicili Gazetesi (Sayı: 11142)",
                                 "cls": "A",
-                                "rule": "VKN Kesin E┼şle┼şme",
+                                "rule": "VKN Kesin Eşleşme",
                                 "hash": "e3b0c44298fc1c149afbf4c8996fb924",
                                 "date": "2026-10-12",
                                 "trust": 99
                         },
                         {
-                                "source": "─░MEAK Deniz Ticaret Odas─▒ ├£ye Kayd─▒",
+                                "source": "İMEAK Deniz Ticaret Odası Üye Kaydı",
                                 "cls": "B",
-                                "rule": "MERS─░S + Unvan",
+                                "rule": "MERSİS + Unvan",
                                 "hash": "8f434346648f6b96df89dda901c5176b",
                                 "date": "2026-09-28",
                                 "trust": 94
                         },
                         {
-                                "source": "Monaco Yacht Show Resmi Kat─▒l─▒mc─▒ Listesi",
+                                "source": "Monaco Yacht Show Resmi Katılımcı Listesi",
                                 "cls": "B",
-                                "rule": "Domain K├Âk├╝ E┼şle┼şmesi",
+                                "rule": "Domain Kökü Eşleşmesi",
                                 "hash": "2c26b46b68ffc68ff99b453c1d304134",
                                 "date": "2026-10-27",
                                 "trust": 92
@@ -140,21 +140,21 @@
                         "AutoCAD Marine",
                         "SolidWorks"
                 ],
-                "icp_reason": "71.12 NACE kodlu, 40m+ s├╝peryat tasar─▒m─▒ yapan ve son 30 g├╝nde hem uluslararas─▒ fuar hem CAD m├╝hendisi al─▒m─▒ sinyali veren birincil hedef."
+                "icp_reason": "71.12 NACE kodlu, 40m+ süperyat tasarımı yapan ve son 30 günde hem uluslararası fuar hem CAD mühendisi alımı sinyali veren birincil hedef."
         },
         {
                 "id": "cmp-02",
-                "legal_name": "TURQUOISE & BLUE HORIZON YAT ─░N┼ŞA SANAY─░ VE T─░CARET A.┼Ş.",
+                "legal_name": "TURQUOISE & BLUE HORIZON YAT İNŞA SANAYİ VE TİCARET A.Ş.",
                 "short_name": "Blue Horizon Yachts",
                 "vkn": "8710554920",
                 "mersis_no": "0871055492000019",
                 "domain": "bluehorizonyachts.com.tr",
                 "nace_code": "30.12",
-                "nace_desc": "E─şlence ve spor ama├ğl─▒ teknelerin in┼şas─▒ (S├╝peryat Tersanesi)",
+                "nace_desc": "Eğlence ve spor amaçlı teknelerin inşası (Süperyat Tersanesi)",
                 "province": "Antalya",
-                "district": "Antalya Serbest B├Âlge",
+                "district": "Antalya Serbest Bölge",
                 "employee_band": "200+",
-                "employee_est": "285 Personel (Tersane + Tasar─▒m)",
+                "employee_est": "285 Personel (Tersane + Tasarım)",
                 "trust_score": 98,
                 "icp_score": 91,
                 "score_breakdown": {
@@ -172,17 +172,17 @@
                 "signals": [
                         {
                                 "type": "Sermaye",
-                                "label": "Sermaye Art─▒┼ş─▒: 120M TL ÔåÆ 250M TL",
-                                "date": "24 g├╝n ├Ânce",
-                                "detail": "Antalya Serbest B├Âlge 3. hangar yat─▒r─▒m─▒ i├ğin sermaye tescili",
-                                "occurred_at": "24 g├╝n ├Ânce"
+                                "label": "Sermaye Artışı: 120M TL → 250M TL",
+                                "date": "24 gün önce",
+                                "detail": "Antalya Serbest Bölge 3. hangar yatırımı için sermaye tescili",
+                                "occurred_at": "24 gün önce"
                         },
                         {
                                 "type": "Fuar",
                                 "label": "Bosphorus Boat Show '26",
-                                "date": "41 g├╝n ├Ânce",
-                                "detail": "36m kompozit motoryat lansman─▒",
-                                "occurred_at": "41 g├╝n ├Ânce"
+                                "date": "41 gün önce",
+                                "detail": "36m kompozit motoryat lansmanı",
+                                "occurred_at": "41 gün önce"
                         }
                 ],
                 "contacts": [
@@ -191,22 +191,22 @@
                                 "value": "procurement@bluehorizonyachts.com.tr",
                                 "verified": true,
                                 "smtp": "SMTP 250 OK",
-                                "iys": "Tacir / Me┼şru Menfaat",
+                                "iys": "Tacir / Meşru Menfaat",
                                 "confidence": 0.96,
                                 "role_title": "Yetkili",
                                 "verification_method": "SMTP 250 OK",
-                                "legal_basis": "Tacir / Me┼şru Menfaat",
+                                "legal_basis": "Tacir / Meşru Menfaat",
                                 "is_verified": 1
                         },
                         {
                                 "type": "email",
                                 "value": "s.demir@bluehorizonyachts.com.tr",
-                                "role": "Tersane Teknik M├╝d├╝r├╝",
+                                "role": "Tersane Teknik Müdürü",
                                 "verified": true,
                                 "smtp": "SMTP 250 OK",
                                 "iys": "KVKK md.5/2-f",
                                 "confidence": 0.91,
-                                "role_title": "Tersane Teknik M├╝d├╝r├╝",
+                                "role_title": "Tersane Teknik Müdürü",
                                 "verification_method": "SMTP 250 OK",
                                 "legal_basis": "KVKK md.5/2-f",
                                 "is_verified": 1
@@ -216,45 +216,45 @@
                                 "value": "+90 242 259 14 00",
                                 "verified": true,
                                 "smtp": "E.164 Sabit Hat",
-                                "iys": "ASBA┼Ş Rehber",
+                                "iys": "ASBAŞ Rehber",
                                 "confidence": 0.99,
                                 "role_title": "Yetkili",
                                 "verification_method": "E.164 Sabit Hat",
-                                "legal_basis": "ASBA┼Ş Rehber",
+                                "legal_basis": "ASBAŞ Rehber",
                                 "is_verified": 1
                         },
                         {
                                 "type": "address",
-                                "value": "Antalya Serbest B├Âlgesi 4. Cadde No:18 Konyaalt─▒ / Antalya",
+                                "value": "Antalya Serbest Bölgesi 4. Cadde No:18 Konyaaltı / Antalya",
                                 "verified": true,
-                                "smtp": "Geocode Do─şrulanm─▒┼ş",
+                                "smtp": "Geocode Doğrulanmış",
                                 "iys": "Ticaret Sicili",
                                 "confidence": 1,
                                 "role_title": "Yetkili",
-                                "verification_method": "Geocode Do─şrulanm─▒┼ş",
+                                "verification_method": "Geocode Doğrulanmış",
                                 "legal_basis": "Ticaret Sicili",
                                 "is_verified": 1
                         }
                 ],
                 "evidences": [
                         {
-                                "source": "Ticaret Sicili Gazetesi (Say─▒: 11138)",
+                                "source": "Ticaret Sicili Gazetesi (Sayı: 11138)",
                                 "cls": "A",
-                                "rule": "VKN Kesin E┼şle┼şme",
+                                "rule": "VKN Kesin Eşleşme",
                                 "hash": "9f86d081884c7d659a2feaa0c55ad015",
                                 "date": "2026-10-21",
                                 "trust": 99
                         },
                         {
-                                "source": "Antalya ─░hracat├ğ─▒lar Birli─şi (Gemi & Yat)",
+                                "source": "Antalya İhracatçılar Birliği (Gemi & Yat)",
                                 "cls": "A",
-                                "rule": "VKN + ─░hracat├ğ─▒ Kayd─▒",
+                                "rule": "VKN + İhracatçı Kaydı",
                                 "hash": "1b4f0e9851971998e732078544c96b36",
                                 "date": "2026-09-15",
                                 "trust": 97
                         },
                         {
-                                "source": "Google Places POI (ASBA┼Ş Tersane)",
+                                "source": "Google Places POI (ASBAŞ Tersane)",
                                 "cls": "B",
                                 "rule": "E.164 Telefon Hash",
                                 "hash": "60303ae22b998861bce3b28f33eec1be",
@@ -264,7 +264,7 @@
                         {
                                 "source": "bluehorizonyachts.com.tr (/iletisim)",
                                 "cls": "C",
-                                "rule": "Domain K├Âk├╝ E┼şle┼şmesi",
+                                "rule": "Domain Kökü Eşleşmesi",
                                 "hash": "fd61a03af4f77d870fc21e05e7e80678",
                                 "date": "2026-11-10",
                                 "trust": 84
@@ -276,19 +276,19 @@
                         "SAP ERP",
                         "Lloyd's Register Rules"
                 ],
-                "icp_reason": "─░hracat├ğ─▒ s├╝peryat ├╝reticisi, yeni hangar yat─▒r─▒m─▒ ve sermaye art─▒┼ş─▒ nedeniyle y├╝ksek tedarik ve tasar─▒m yaz─▒l─▒m─▒ b├╝t├ğesine sahip."
+                "icp_reason": "İhracatçı süperyat üreticisi, yeni hangar yatırımı ve sermaye artışı nedeniyle yüksek tedarik ve tasarım yazılımı bütçesine sahip."
         },
         {
                 "id": "cmp-03",
-                "legal_name": "BODRUM KARYA YAT TASARIM VE AH┼ŞAP/KOMPOZ─░T TEKNE SAN. LTD. ┼ŞT─░.",
+                "legal_name": "BODRUM KARYA YAT TASARIM VE AHŞAP/KOMPOZİT TEKNE SAN. LTD. ŞTİ.",
                 "short_name": "Karya Yacht Design & Gulet",
                 "vkn": "5240381945",
                 "mersis_no": "0524038194500012",
                 "domain": "karyayachtdesign.com",
                 "nace_code": "30.12",
-                "nace_desc": "├ûzel ├╝retim l├╝ks gulet, ketch ve katamaran in┼şas─▒",
-                "province": "Mu─şla",
-                "district": "Bodrum (─░├ğmeler)",
+                "nace_desc": "Özel üretim lüks gulet, ketch ve katamaran inşası",
+                "province": "Muğla",
+                "district": "Bodrum (İçmeler)",
                 "employee_band": "51-200",
                 "employee_est": "78 Personel",
                 "trust_score": 91,
@@ -308,17 +308,17 @@
                 "signals": [
                         {
                                 "type": "Fuar",
-                                "label": "Cannes Yachting Festival Kat─▒l─▒mc─▒s─▒",
-                                "date": "32 g├╝n ├Ânce",
-                                "detail": "28m karbon-epoksi yelkenli katamaran d├╝nya pr├Âmiyeri",
-                                "occurred_at": "32 g├╝n ├Ânce"
+                                "label": "Cannes Yachting Festival Katılımcısı",
+                                "date": "32 gün önce",
+                                "detail": "28m karbon-epoksi yelkenli katamaran dünya prömiyeri",
+                                "occurred_at": "32 gün önce"
                         },
                         {
                                 "type": "Kariyer",
-                                "label": "Kompozit Vakum ─░nf├╝zyon ┼Şefi ─░lan─▒",
-                                "date": "12 g├╝n ├Ânce",
-                                "detail": "Bodrum ─░├ğmeler tersanesi i├ğin ├╝retim ekibi geni┼şlemesi",
-                                "occurred_at": "12 g├╝n ├Ânce"
+                                "label": "Kompozit Vakum İnfüzyon Şefi İlanı",
+                                "date": "12 gün önce",
+                                "detail": "Bodrum İçmeler tersanesi için üretim ekibi genişlemesi",
+                                "occurred_at": "12 gün önce"
                         }
                 ],
                 "contacts": [
@@ -327,11 +327,11 @@
                                 "value": "design@karyayachtdesign.com",
                                 "verified": true,
                                 "smtp": "SMTP 250 OK",
-                                "iys": "Tacir / Me┼şru Menfaat",
+                                "iys": "Tacir / Meşru Menfaat",
                                 "confidence": 0.95,
                                 "role_title": "Yetkili",
                                 "verification_method": "SMTP 250 OK",
-                                "legal_basis": "Tacir / Me┼şru Menfaat",
+                                "legal_basis": "Tacir / Meşru Menfaat",
                                 "is_verified": 1
                         },
                         {
@@ -339,22 +339,22 @@
                                 "value": "+90 252 316 74 22",
                                 "verified": true,
                                 "smtp": "E.164 Sabit Hat",
-                                "iys": "BODTO Kayd─▒",
+                                "iys": "BODTO Kaydı",
                                 "confidence": 0.97,
                                 "role_title": "Yetkili",
                                 "verification_method": "E.164 Sabit Hat",
-                                "legal_basis": "BODTO Kayd─▒",
+                                "legal_basis": "BODTO Kaydı",
                                 "is_verified": 1
                         },
                         {
                                 "type": "address",
-                                "value": "─░├ğmeler Mah. Tersaneler B├Âlgesi Sok. No:14 Bodrum / Mu─şla",
+                                "value": "İçmeler Mah. Tersaneler Bölgesi Sok. No:14 Bodrum / Muğla",
                                 "verified": true,
-                                "smtp": "Geocode Do─şrulanm─▒┼ş",
+                                "smtp": "Geocode Doğrulanmış",
                                 "iys": "Ticaret Sicili",
                                 "confidence": 0.98,
                                 "role_title": "Yetkili",
-                                "verification_method": "Geocode Do─şrulanm─▒┼ş",
+                                "verification_method": "Geocode Doğrulanmış",
                                 "legal_basis": "Ticaret Sicili",
                                 "is_verified": 1
                         }
@@ -363,15 +363,15 @@
                         {
                                 "source": "Ticaret Sicili Gazetesi (Bodrum TSM)",
                                 "cls": "A",
-                                "rule": "VKN Kesin E┼şle┼şme",
+                                "rule": "VKN Kesin Eşleşme",
                                 "hash": "a4ayc44298fc1c149afbf4c8996fb112",
                                 "date": "2026-08-19",
                                 "trust": 98
                         },
                         {
-                                "source": "Bodrum Ticaret Odas─▒ (BODTO) Denizcilik Komitesi",
+                                "source": "Bodrum Ticaret Odası (BODTO) Denizcilik Komitesi",
                                 "cls": "B",
-                                "rule": "MERS─░S E┼şle┼şmesi",
+                                "rule": "MERSİS Eşleşmesi",
                                 "hash": "77f34346648f6b96df89dda901c5199a",
                                 "date": "2026-10-05",
                                 "trust": 92
@@ -379,7 +379,7 @@
                         {
                                 "source": "karyayachtdesign.com (Sitemap & Footer)",
                                 "cls": "C",
-                                "rule": "Domain K├Âk├╝ E┼şle┼şmesi",
+                                "rule": "Domain Kökü Eşleşmesi",
                                 "hash": "91c26b46b68ffc68ff99b453c1d30488",
                                 "date": "2026-11-11",
                                 "trust": 82
@@ -390,21 +390,21 @@
                         "Maxsurf",
                         "Gurit Composite Engineering"
                 ],
-                "icp_reason": "Geleneksel Bodrum yat├ğ─▒l─▒─ş─▒ndan karbon-kompozit katamaran ├╝retimine ge├ği┼ş yapan y├╝ksek marjl─▒ ihracat├ğ─▒ tersane."
+                "icp_reason": "Geleneksel Bodrum yatçılığından karbon-kompozit katamaran üretimine geçiş yapan yüksek marjlı ihracatçı tersane."
         },
         {
                 "id": "cmp-04",
-                "legal_name": "MARMARA HYDRO-TECH DEN─░Z M├£HEND─░SL─░─Ş─░ VE KLAS DANI┼ŞMANLIK LTD. ┼ŞT─░.",
+                "legal_name": "MARMARA HYDRO-TECH DENİZ MÜHENDİSLİĞİ VE KLAS DANIŞMANLIK LTD. ŞTİ.",
                 "short_name": "Marmara Hydro-Tech Marine",
                 "vkn": "6120894417",
                 "mersis_no": "0612089441700014",
                 "domain": "marmarahydrotech.com.tr",
                 "nace_code": "71.12",
-                "nace_desc": "Gemi ve yat stabilite hesaplar─▒, CFD analiz ve klas projelendirme",
+                "nace_desc": "Gemi ve yat stabilite hesapları, CFD analiz ve klas projelendirme",
                 "province": "Yalova",
-                "district": "Alt─▒nova",
+                "district": "Altınova",
                 "employee_band": "11-50",
-                "employee_est": "22 Gemi ─░n┼şaat─▒ M├╝hendisi",
+                "employee_est": "22 Gemi İnşaatı Mühendisi",
                 "trust_score": 94,
                 "icp_score": 86,
                 "score_breakdown": {
@@ -422,10 +422,10 @@
                 "signals": [
                         {
                                 "type": "EKAP",
-                                "label": "EKAP Kamu Hizmet Al─▒m─▒ (K─▒y─▒ Emniyeti)",
-                                "date": "15 g├╝n ├Ânce",
-                                "detail": "H─▒zl─▒ kurtarma botu stabilite ve form optimizasyonu ihalesi",
-                                "occurred_at": "15 g├╝n ├Ânce"
+                                "label": "EKAP Kamu Hizmet Alımı (Kıyı Emniyeti)",
+                                "date": "15 gün önce",
+                                "detail": "Hızlı kurtarma botu stabilite ve form optimizasyonu ihalesi",
+                                "occurred_at": "15 gün önce"
                         }
                 ],
                 "contacts": [
@@ -434,11 +434,11 @@
                                 "value": "proje@marmarahydrotech.com.tr",
                                 "verified": true,
                                 "smtp": "SMTP 250 OK",
-                                "iys": "Tacir / Me┼şru Menfaat",
+                                "iys": "Tacir / Meşru Menfaat",
                                 "confidence": 0.97,
                                 "role_title": "Yetkili",
                                 "verification_method": "SMTP 250 OK",
-                                "legal_basis": "Tacir / Me┼şru Menfaat",
+                                "legal_basis": "Tacir / Meşru Menfaat",
                                 "is_verified": 1
                         },
                         {
@@ -446,45 +446,45 @@
                                 "value": "+90 226 461 39 80",
                                 "verified": true,
                                 "smtp": "E.164 Sabit Hat",
-                                "iys": "YTSO Kayd─▒",
+                                "iys": "YTSO Kaydı",
                                 "confidence": 0.95,
                                 "role_title": "Yetkili",
                                 "verification_method": "E.164 Sabit Hat",
-                                "legal_basis": "YTSO Kayd─▒",
+                                "legal_basis": "YTSO Kaydı",
                                 "is_verified": 1
                         },
                         {
                                 "type": "address",
-                                "value": "Hersek Mah. Tersaneler Bulvar─▒ No:88/4 Alt─▒nova / Yalova",
+                                "value": "Hersek Mah. Tersaneler Bulvarı No:88/4 Altınova / Yalova",
                                 "verified": true,
-                                "smtp": "Geocode Do─şrulanm─▒┼ş",
+                                "smtp": "Geocode Doğrulanmış",
                                 "iys": "Ticaret Sicili",
                                 "confidence": 0.99,
                                 "role_title": "Yetkili",
-                                "verification_method": "Geocode Do─şrulanm─▒┼ş",
+                                "verification_method": "Geocode Doğrulanmış",
                                 "legal_basis": "Ticaret Sicili",
                                 "is_verified": 1
                         }
                 ],
                 "evidences": [
                         {
-                                "source": "EKAP ─░hale Sonu├ğ ─░lan─▒ (2026/104829)",
+                                "source": "EKAP İhale Sonuç İlanı (2026/104829)",
                                 "cls": "A",
-                                "rule": "VKN + ─░hale Y├╝klenici",
+                                "rule": "VKN + İhale Yüklenici",
                                 "hash": "55b0c44298fc1c149afbf4c8996fb331",
                                 "date": "2026-10-30",
                                 "trust": 99
                         },
                         {
-                                "source": "G─░B e-Ar┼şiv VKN Do─şrulama",
+                                "source": "GİB e-Arşiv VKN Doğrulama",
                                 "cls": "A",
-                                "rule": "VKN Checksum + Aktif M├╝kellef",
+                                "rule": "VKN Checksum + Aktif Mükellef",
                                 "hash": "33f34346648f6b96df89dda901c5171b",
                                 "date": "2026-11-12",
                                 "trust": 99
                         },
                         {
-                                "source": "Yandex Maps POI (Alt─▒nova)",
+                                "source": "Yandex Maps POI (Altınova)",
                                 "cls": "B",
                                 "rule": "E.164 Telefon Hash",
                                 "hash": "11c26b46b68ffc68ff99b453c1d30499",
@@ -496,20 +496,20 @@
                         "NAPA",
                         "Maxsurf",
                         "Star-CCM+",
-                        "T├╝rk Loydu / RINA"
+                        "Türk Loydu / RINA"
                 ],
-                "icp_reason": "Alt─▒nova tersaneler b├Âlgesindeki 14 tersaneye d─▒┼ş kaynak m├╝hendislik ve klas dosyas─▒ haz─▒rlayan kilit karar verici."
+                "icp_reason": "Altınova tersaneler bölgesindeki 14 tersaneye dış kaynak mühendislik ve klas dosyası hazırlayan kilit karar verici."
         },
         {
                 "id": "cmp-05",
-                "legal_name": "BOSPHORUS CUSTOM YACHTS & REFIT DEN─░ZC─░L─░K A.┼Ş.",
+                "legal_name": "BOSPHORUS CUSTOM YACHTS & REFIT DENİZCİLİK A.Ş.",
                 "short_name": "Bosphorus Custom Yachts",
                 "vkn": "1840729103",
                 "mersis_no": "0184072910300018",
                 "domain": "bosphoruscustom.com",
                 "nace_code": "33.15",
-                "nace_desc": "S├╝peryat refit, i├ğ mimari yenileme ve teak g├╝verte uygulamalar─▒",
-                "province": "─░stanbul",
+                "nace_desc": "Süperyat refit, iç mimari yenileme ve teak güverte uygulamaları",
+                "province": "İstanbul",
                 "district": "Pendik (Marinturk)",
                 "employee_band": "51-200",
                 "employee_est": "64 Personel",
@@ -530,10 +530,10 @@
                 "signals": [
                         {
                                 "type": "Kariyer",
-                                "label": "Yat ─░├ğ Mimar─▒ (3ds Max / Rhino)",
-                                "date": "6 g├╝n ├Ânce",
-                                "detail": "42m ─░talyan bayrakl─▒ motoryat refit projesi i├ğin al─▒m",
-                                "occurred_at": "6 g├╝n ├Ânce"
+                                "label": "Yat İç Mimarı (3ds Max / Rhino)",
+                                "date": "6 gün önce",
+                                "detail": "42m İtalyan bayraklı motoryat refit projesi için alım",
+                                "occurred_at": "6 gün önce"
                         }
                 ],
                 "contacts": [
@@ -542,11 +542,11 @@
                                 "value": "refit@bosphoruscustom.com",
                                 "verified": true,
                                 "smtp": "SMTP 250 OK",
-                                "iys": "Tacir / Me┼şru Menfaat",
+                                "iys": "Tacir / Meşru Menfaat",
                                 "confidence": 0.93,
                                 "role_title": "Yetkili",
                                 "verification_method": "SMTP 250 OK",
-                                "legal_basis": "Tacir / Me┼şru Menfaat",
+                                "legal_basis": "Tacir / Meşru Menfaat",
                                 "is_verified": 1
                         },
                         {
@@ -554,39 +554,39 @@
                                 "value": "+90 216 390 55 12",
                                 "verified": true,
                                 "smtp": "E.164 Sabit Hat",
-                                "iys": "─░MEAK DTO",
+                                "iys": "İMEAK DTO",
                                 "confidence": 0.94,
                                 "role_title": "Yetkili",
                                 "verification_method": "E.164 Sabit Hat",
-                                "legal_basis": "─░MEAK DTO",
+                                "legal_basis": "İMEAK DTO",
                                 "is_verified": 1
                         },
                         {
                                 "type": "address",
-                                "value": "Bat─▒ Mah. Ankara Cad. Marina Yan─▒ No:12 Pendik / ─░stanbul",
+                                "value": "Batı Mah. Ankara Cad. Marina Yanı No:12 Pendik / İstanbul",
                                 "verified": true,
-                                "smtp": "Geocode Do─şrulanm─▒┼ş",
+                                "smtp": "Geocode Doğrulanmış",
                                 "iys": "Ticaret Sicili",
                                 "confidence": 0.97,
                                 "role_title": "Yetkili",
-                                "verification_method": "Geocode Do─şrulanm─▒┼ş",
+                                "verification_method": "Geocode Doğrulanmış",
                                 "legal_basis": "Ticaret Sicili",
                                 "is_verified": 1
                         }
                 ],
                 "evidences": [
                         {
-                                "source": "Ticaret Sicili Gazetesi (─░stanbul TSM)",
+                                "source": "Ticaret Sicili Gazetesi (İstanbul TSM)",
                                 "cls": "A",
-                                "rule": "VKN Kesin E┼şle┼şme",
+                                "rule": "VKN Kesin Eşleşme",
                                 "hash": "71b0c44298fc1c149afbf4c8996fb884",
                                 "date": "2026-07-11",
                                 "trust": 98
                         },
                         {
-                                "source": "Bosphorus Boat Show Kat─▒l─▒mc─▒ Listesi",
+                                "source": "Bosphorus Boat Show Katılımcı Listesi",
                                 "cls": "B",
-                                "rule": "Domain K├Âk├╝ E┼şle┼şmesi",
+                                "rule": "Domain Kökü Eşleşmesi",
                                 "hash": "92f34346648f6b96df89dda901c5122c",
                                 "date": "2026-10-04",
                                 "trust": 90
@@ -598,19 +598,19 @@
                         "V-Ray",
                         "AutoCAD"
                 ],
-                "icp_reason": "K─▒┼ş sezonunda Akdeniz'den gelen s├╝peryatlar─▒n i├ğ tasar─▒m ve refit operasyonlar─▒n─▒ y├Âneten y├╝ksek al─▒m s─▒kl─▒kl─▒ ekip."
+                "icp_reason": "Kış sezonunda Akdeniz'den gelen süperyatların iç tasarım ve refit operasyonlarını yöneten yüksek alım sıklıklı ekip."
         },
         {
                 "id": "cmp-06",
-                "legal_name": "URLA COMPOSITE MARINE VE HIZLI TEKNE TASARIM SAN. T─░C. A.┼Ş.",
+                "legal_name": "URLA COMPOSITE MARINE VE HIZLI TEKNE TASARIM SAN. TİC. A.Ş.",
                 "short_name": "Urla Composite Marine",
                 "vkn": "8920416632",
                 "mersis_no": "0892041663200011",
                 "domain": "urlacomposite.com.tr",
                 "nace_code": "30.12",
-                "nace_desc": "Karbon fiber tender, chase boat ve elektrikli gezi teknesi ├╝retimi",
-                "province": "─░zmir",
-                "district": "Urla / ├çe┼şme",
+                "nace_desc": "Karbon fiber tender, chase boat ve elektrikli gezi teknesi üretimi",
+                "province": "İzmir",
+                "district": "Urla / Çeşme",
                 "employee_band": "11-50",
                 "employee_est": "39 Personel",
                 "trust_score": 92,
@@ -629,10 +629,10 @@
                 "signals": [
                         {
                                 "type": "Sermaye",
-                                "label": "T├£B─░TAK TEYDEB 1501 Projesi Onay─▒",
-                                "date": "29 g├╝n ├Ânce",
-                                "detail": "12m elektrikli hibrit katamaran g├Âvde optimizasyonu Ar-Ge deste─şi",
-                                "occurred_at": "29 g├╝n ├Ânce"
+                                "label": "TÜBİTAK TEYDEB 1501 Projesi Onayı",
+                                "date": "29 gün önce",
+                                "detail": "12m elektrikli hibrit katamaran gövde optimizasyonu Ar-Ge desteği",
+                                "occurred_at": "29 gün önce"
                         }
                 ],
                 "contacts": [
@@ -640,12 +640,12 @@
                                 "type": "email",
                                 "value": "info@urlacomposite.com.tr",
                                 "verified": true,
-                                "smtp": "Catch-all Uyar─▒s─▒",
-                                "iys": "Tacir / Me┼şru Menfaat",
+                                "smtp": "Catch-all Uyarısı",
+                                "iys": "Tacir / Meşru Menfaat",
                                 "confidence": 0.82,
                                 "role_title": "Yetkili",
-                                "verification_method": "Catch-all Uyar─▒s─▒",
-                                "legal_basis": "Tacir / Me┼şru Menfaat",
+                                "verification_method": "Catch-all Uyarısı",
+                                "legal_basis": "Tacir / Meşru Menfaat",
                                 "is_verified": 1
                         },
                         {
@@ -653,31 +653,31 @@
                                 "value": "+90 232 754 18 90",
                                 "verified": true,
                                 "smtp": "E.164 Sabit Hat",
-                                "iys": "─░ZTO Kayd─▒",
+                                "iys": "İZTO Kaydı",
                                 "confidence": 0.95,
                                 "role_title": "Yetkili",
                                 "verification_method": "E.164 Sabit Hat",
-                                "legal_basis": "─░ZTO Kayd─▒",
+                                "legal_basis": "İZTO Kaydı",
                                 "is_verified": 1
                         },
                         {
                                 "type": "address",
-                                "value": "Zeytinalan─▒ Mah. Liman Yolu No:64 Urla / ─░zmir",
+                                "value": "Zeytinalanı Mah. Liman Yolu No:64 Urla / İzmir",
                                 "verified": true,
-                                "smtp": "Geocode Do─şrulanm─▒┼ş",
+                                "smtp": "Geocode Doğrulanmış",
                                 "iys": "Ticaret Sicili",
                                 "confidence": 0.96,
                                 "role_title": "Yetkili",
-                                "verification_method": "Geocode Do─şrulanm─▒┼ş",
+                                "verification_method": "Geocode Doğrulanmış",
                                 "legal_basis": "Ticaret Sicili",
                                 "is_verified": 1
                         }
                 ],
                 "evidences": [
                         {
-                                "source": "T├£B─░TAK Destekli Firma Listesi (A S─▒n─▒f─▒)",
+                                "source": "TÜBİTAK Destekli Firma Listesi (A Sınıfı)",
                                 "cls": "A",
-                                "rule": "VKN Kesin E┼şle┼şme",
+                                "rule": "VKN Kesin Eşleşme",
                                 "hash": "44b0c44298fc1c149afbf4c8996fb512",
                                 "date": "2026-10-16",
                                 "trust": 98
@@ -685,7 +685,7 @@
                         {
                                 "source": "WHOIS & CT Log Yeni Subdomain (ar-ge.urlacomposite.com.tr)",
                                 "cls": "C",
-                                "rule": "Domain K├Âk├╝",
+                                "rule": "Domain Kökü",
                                 "hash": "66f34346648f6b96df89dda901c5188d",
                                 "date": "2026-11-02",
                                 "trust": 78
@@ -696,19 +696,19 @@
                         "SolidWorks Simulation",
                         "Torqeedo / Electric Propulsion"
                 ],
-                "icp_reason": "Ar-Ge hibesi alm─▒┼ş, elektrikli tahrik ve hafif kompozit tekne tasar─▒m─▒ yapan yenilik├ği ├╝retici."
+                "icp_reason": "Ar-Ge hibesi almış, elektrikli tahrik ve hafif kompozit tekne tasarımı yapan yenilikçi üretici."
         },
         {
                 "id": "cmp-07",
-                "legal_name": "ALTINOVA ├çEL─░K VE AL├£M─░NYUM YAT G├ûVDE ─░N┼ŞA SAN. A.┼Ş.",
-                "short_name": "Alt─▒nova Alloy Hulls",
+                "legal_name": "ALTINOVA ÇELİK VE ALÜMİNYUM YAT GÖVDE İNŞA SAN. A.Ş.",
+                "short_name": "Altınova Alloy Hulls",
                 "vkn": "0680912344",
                 "mersis_no": "0068091234400015",
                 "domain": "altinovaalloy.com.tr",
                 "nace_code": "30.11",
-                "nace_desc": "Al├╝minyum s├╝peryat g├Âvde (hull & superstructure) ve i┼ş botu in┼şas─▒",
+                "nace_desc": "Alüminyum süperyat gövde (hull & superstructure) ve iş botu inşası",
                 "province": "Yalova",
-                "district": "Alt─▒nova",
+                "district": "Altınova",
                 "employee_band": "51-200",
                 "employee_est": "112 Personel",
                 "trust_score": 90,
@@ -727,10 +727,10 @@
                 "signals": [
                         {
                                 "type": "EKAP",
-                                "label": "EKAP Deniz Kuvvetleri / Sahil G├╝venlik Alt Y├╝klenici",
-                                "date": "38 g├╝n ├Ânce",
-                                "detail": "Al├╝minyum karakol botu blok imalat─▒",
-                                "occurred_at": "38 g├╝n ├Ânce"
+                                "label": "EKAP Deniz Kuvvetleri / Sahil Güvenlik Alt Yüklenici",
+                                "date": "38 gün önce",
+                                "detail": "Alüminyum karakol botu blok imalatı",
+                                "occurred_at": "38 gün önce"
                         }
                 ],
                 "contacts": [
@@ -739,11 +739,11 @@
                                 "value": "teklif@altinovaalloy.com.tr",
                                 "verified": true,
                                 "smtp": "SMTP 250 OK",
-                                "iys": "Tacir / Me┼şru Menfaat",
+                                "iys": "Tacir / Meşru Menfaat",
                                 "confidence": 0.94,
                                 "role_title": "Yetkili",
                                 "verification_method": "SMTP 250 OK",
-                                "legal_basis": "Tacir / Me┼şru Menfaat",
+                                "legal_basis": "Tacir / Meşru Menfaat",
                                 "is_verified": 1
                         },
                         {
@@ -760,13 +760,13 @@
                         },
                         {
                                 "type": "address",
-                                "value": "Tav┼şanl─▒ Beldesi Tersaneler Cad. No:19 Alt─▒nova / Yalova",
+                                "value": "Tavşanlı Beldesi Tersaneler Cad. No:19 Altınova / Yalova",
                                 "verified": true,
-                                "smtp": "Geocode Do─şrulanm─▒┼ş",
+                                "smtp": "Geocode Doğrulanmış",
                                 "iys": "Ticaret Sicili",
                                 "confidence": 0.98,
                                 "role_title": "Yetkili",
-                                "verification_method": "Geocode Do─şrulanm─▒┼ş",
+                                "verification_method": "Geocode Doğrulanmış",
                                 "legal_basis": "Ticaret Sicili",
                                 "is_verified": 1
                         }
@@ -775,13 +775,13 @@
                         {
                                 "source": "Ticaret Sicili Gazetesi",
                                 "cls": "A",
-                                "rule": "VKN Kesin E┼şle┼şme",
+                                "rule": "VKN Kesin Eşleşme",
                                 "hash": "12b0c44298fc1c149afbf4c8996fb741",
                                 "date": "2026-09-02",
                                 "trust": 98
                         },
                         {
-                                "source": "Gemi ─░n┼şa Sanayicileri Birli─şi (G─░SB─░R) ├£ye Listesi",
+                                "source": "Gemi İnşa Sanayicileri Birliği (GİSBİR) Üye Listesi",
                                 "cls": "B",
                                 "rule": "Domain + Unvan",
                                 "hash": "39f34346648f6b96df89dda901c5145e",
@@ -794,21 +794,21 @@
                         "AutoCAD",
                         "CNC Plasma Nesting"
                 ],
-                "icp_reason": "Avrupa tersanelerine yar─▒ mamul al├╝minyum s├╝peryat kabu─şu ihra├ğ eden y├╝ksek tonajl─▒ ├╝retici."
+                "icp_reason": "Avrupa tersanelerine yarı mamul alüminyum süperyat kabuğu ihraç eden yüksek tonajlı üretici."
         },
         {
                 "id": "cmp-08",
-                "legal_name": "STUDIO LYCIA YAT ─░├ç M─░MAR─░ VE END├£STR─░YEL TASARIM LTD. ┼ŞT─░.",
+                "legal_name": "STUDIO LYCIA YAT İÇ MİMARİ VE ENDÜSTRİYEL TASARIM LTD. ŞTİ.",
                 "short_name": "Studio Lycia Yacht Interiors",
                 "vkn": "7810349812",
                 "mersis_no": "0781034981200010",
                 "domain": "studiolycia.com",
                 "nace_code": "71.12",
-                "nace_desc": "S├╝peryat d─▒┼ş stil (exterior styling) ve l├╝ks i├ğ mekan tasar─▒m─▒",
-                "province": "Mu─şla",
-                "district": "G├Âcek / Fethiye",
+                "nace_desc": "Süperyat dış stil (exterior styling) ve lüks iç mekan tasarımı",
+                "province": "Muğla",
+                "district": "Göcek / Fethiye",
                 "employee_band": "1-10",
-                "employee_est": "9 Tasar─▒mc─▒",
+                "employee_est": "9 Tasarımcı",
                 "trust_score": 85,
                 "icp_score": 76,
                 "score_breakdown": {
@@ -826,10 +826,10 @@
                 "signals": [
                         {
                                 "type": "Fuar",
-                                "label": "Monaco Yacht Show Ziyaret├ği/Kat─▒l─▒mc─▒",
-                                "date": "20 g├╝n ├Ânce",
-                                "detail": "45m Explorer yat i├ğ mekan konsept sunumu",
-                                "occurred_at": "20 g├╝n ├Ânce"
+                                "label": "Monaco Yacht Show Ziyaretçi/Katılımcı",
+                                "date": "20 gün önce",
+                                "detail": "45m Explorer yat iç mekan konsept sunumu",
+                                "occurred_at": "20 gün önce"
                         }
                 ],
                 "contacts": [
@@ -838,11 +838,11 @@
                                 "value": "hello@studiolycia.com",
                                 "verified": true,
                                 "smtp": "SMTP 250 OK",
-                                "iys": "Tacir / Me┼şru Menfaat",
+                                "iys": "Tacir / Meşru Menfaat",
                                 "confidence": 0.91,
                                 "role_title": "Yetkili",
                                 "verification_method": "SMTP 250 OK",
-                                "legal_basis": "Tacir / Me┼şru Menfaat",
+                                "legal_basis": "Tacir / Meşru Menfaat",
                                 "is_verified": 1
                         },
                         {
@@ -859,13 +859,13 @@
                         },
                         {
                                 "type": "address",
-                                "value": "G├Âcek Mah. Marina Cad. No:7/B Fethiye / Mu─şla",
+                                "value": "Göcek Mah. Marina Cad. No:7/B Fethiye / Muğla",
                                 "verified": true,
-                                "smtp": "Geocode Do─şrulanm─▒┼ş",
+                                "smtp": "Geocode Doğrulanmış",
                                 "iys": "Ticaret Sicili",
                                 "confidence": 0.95,
                                 "role_title": "Yetkili",
-                                "verification_method": "Geocode Do─şrulanm─▒┼ş",
+                                "verification_method": "Geocode Doğrulanmış",
                                 "legal_basis": "Ticaret Sicili",
                                 "is_verified": 1
                         }
@@ -874,13 +874,13 @@
                         {
                                 "source": "Ticaret Sicili Gazetesi (Fethiye TSM)",
                                 "cls": "A",
-                                "rule": "VKN Kesin E┼şle┼şme",
+                                "rule": "VKN Kesin Eşleşme",
                                 "hash": "88b0c44298fc1c149afbf4c8996fb902",
                                 "date": "2026-06-14",
                                 "trust": 97
                         },
                         {
-                                "source": "Google Places POI (G├Âcek Marina)",
+                                "source": "Google Places POI (Göcek Marina)",
                                 "cls": "B",
                                 "rule": "E.164 Telefon Hash",
                                 "hash": "51f34346648f6b96df89dda901c5133a",
@@ -893,21 +893,21 @@
                         "Unreal Engine 5 (VR Yat Sunumu)",
                         "KeyShot"
                 ],
-                "icp_reason": "Butik s├╝peryat tasar─▒m ofisi; g├Ârselle┼ştirme, VR ve ├Âzel mobilya/ayd─▒nlatma tedarik├ğileri i├ğin do─şrudan karar verici."
+                "icp_reason": "Butik süperyat tasarım ofisi; görselleştirme, VR ve özel mobilya/aydınlatma tedarikçileri için doğrudan karar verici."
         },
         {
                 "id": "cmp-09",
-                "legal_name": "TUZLA MAR─░N ELEKTR─░K OTOMASYON VE K├ûPR├£├£ST├£ S─░STEMLER─░ A.┼Ş.",
+                "legal_name": "TUZLA MARİN ELEKTRİK OTOMASYON VE KÖPRÜÜSTÜ SİSTEMLERİ A.Ş.",
                 "short_name": "Tuzla Marin Otomasyon",
                 "vkn": "8690441209",
                 "mersis_no": "0869044120900017",
                 "domain": "tuzlamarinotomasyon.com.tr",
                 "nace_code": "33.15",
                 "nace_desc": "Yat elektrik projelendirme, PLC otomasyon ve navigasyon entegrasyonu",
-                "province": "─░stanbul",
+                "province": "İstanbul",
                 "district": "Tuzla",
                 "employee_band": "11-50",
-                "employee_est": "44 M├╝hendis & Tekniker",
+                "employee_est": "44 Mühendis & Tekniker",
                 "trust_score": 88,
                 "icp_score": 72,
                 "score_breakdown": {
@@ -924,10 +924,10 @@
                 "signals": [
                         {
                                 "type": "Kariyer",
-                                "label": "Marine Elektrik Proje M├╝hendisi (EPLAN)",
-                                "date": "21 g├╝n ├Ânce",
-                                "detail": "EPLAN Electric P8 bilen m├╝hendis aray─▒┼ş─▒",
-                                "occurred_at": "21 g├╝n ├Ânce"
+                                "label": "Marine Elektrik Proje Mühendisi (EPLAN)",
+                                "date": "21 gün önce",
+                                "detail": "EPLAN Electric P8 bilen mühendis arayışı",
+                                "occurred_at": "21 gün önce"
                         }
                 ],
                 "contacts": [
@@ -936,11 +936,11 @@
                                 "value": "muhendislik@tuzlamarinotomasyon.com.tr",
                                 "verified": true,
                                 "smtp": "SMTP 250 OK",
-                                "iys": "Tacir / Me┼şru Menfaat",
+                                "iys": "Tacir / Meşru Menfaat",
                                 "confidence": 0.92,
                                 "role_title": "Yetkili",
                                 "verification_method": "SMTP 250 OK",
-                                "legal_basis": "Tacir / Me┼şru Menfaat",
+                                "legal_basis": "Tacir / Meşru Menfaat",
                                 "is_verified": 1
                         },
                         {
@@ -948,22 +948,22 @@
                                 "value": "+90 216 395 40 77",
                                 "verified": true,
                                 "smtp": "E.164 Sabit Hat",
-                                "iys": "─░MEAK DTO",
+                                "iys": "İMEAK DTO",
                                 "confidence": 0.94,
                                 "role_title": "Yetkili",
                                 "verification_method": "E.164 Sabit Hat",
-                                "legal_basis": "─░MEAK DTO",
+                                "legal_basis": "İMEAK DTO",
                                 "is_verified": 1
                         },
                         {
                                 "type": "address",
-                                "value": "Ayd─▒ntepe Mah. G├╝zin Sok. No:11 Tuzla / ─░stanbul",
+                                "value": "Aydıntepe Mah. Güzin Sok. No:11 Tuzla / İstanbul",
                                 "verified": true,
-                                "smtp": "Geocode Do─şrulanm─▒┼ş",
+                                "smtp": "Geocode Doğrulanmış",
                                 "iys": "Ticaret Sicili",
                                 "confidence": 0.96,
                                 "role_title": "Yetkili",
-                                "verification_method": "Geocode Do─şrulanm─▒┼ş",
+                                "verification_method": "Geocode Doğrulanmış",
                                 "legal_basis": "Ticaret Sicili",
                                 "is_verified": 1
                         }
@@ -972,15 +972,15 @@
                         {
                                 "source": "Ticaret Sicili Gazetesi",
                                 "cls": "A",
-                                "rule": "VKN Kesin E┼şle┼şme",
+                                "rule": "VKN Kesin Eşleşme",
                                 "hash": "77b0c44298fc1c149afbf4c8996fb229",
                                 "date": "2026-08-03",
                                 "trust": 98
                         },
                         {
-                                "source": "─░MEAK DTO ├£ye Listesi",
+                                "source": "İMEAK DTO Üye Listesi",
                                 "cls": "B",
-                                "rule": "MERS─░S E┼şle┼şmesi",
+                                "rule": "MERSİS Eşleşmesi",
                                 "hash": "19f34346648f6b96df89dda901c5166b",
                                 "date": "2026-09-30",
                                 "trust": 92
@@ -991,19 +991,19 @@
                         "AutoCAD Electrical",
                         "Siemens Marine PLC"
                 ],
-                "icp_reason": "Tuzla tersanelerindeki yat projelerinin elektrik ve otomasyon tasar─▒m paketlerini ├╝stlenen kilit m├╝hendislik firmas─▒."
+                "icp_reason": "Tuzla tersanelerindeki yat projelerinin elektrik ve otomasyon tasarım paketlerini üstlenen kilit mühendislik firması."
         },
         {
                 "id": "cmp-10",
-                "legal_name": "EGE MAV─░ KEEL VE ARMA DONANIM M├£HEND─░SL─░K LTD. ┼ŞT─░.",
+                "legal_name": "EGE MAVİ KEEL VE ARMA DONANIM MÜHENDİSLİK LTD. ŞTİ.",
                 "short_name": "Ege Mavi Rigging & Keel",
                 "vkn": "3250618890",
                 "mersis_no": "0325061889000013",
                 "domain": "egemavirigging.com",
                 "nace_code": "30.12",
-                "nace_desc": "Yelkenli yat salma (keel) d├Âk├╝m├╝, karbon direk ve arma tasar─▒m─▒",
-                "province": "─░zmir",
-                "district": "├çe┼şme",
+                "nace_desc": "Yelkenli yat salma (keel) dökümü, karbon direk ve arma tasarımı",
+                "province": "İzmir",
+                "district": "Çeşme",
                 "employee_band": "1-10",
                 "employee_est": "10 Uzman",
                 "trust_score": 82,
@@ -1022,10 +1022,10 @@
                 "signals": [
                         {
                                 "type": "Fuar",
-                                "label": "─░zmir Boat Show Kat─▒l─▒mc─▒s─▒",
-                                "date": "48 g├╝n ├Ânce",
-                                "detail": "Performans yelkenli salma ve hidrolik arma ├ğ├Âz├╝mleri",
-                                "occurred_at": "48 g├╝n ├Ânce"
+                                "label": "İzmir Boat Show Katılımcısı",
+                                "date": "48 gün önce",
+                                "detail": "Performans yelkenli salma ve hidrolik arma çözümleri",
+                                "occurred_at": "48 gün önce"
                         }
                 ],
                 "contacts": [
@@ -1034,11 +1034,11 @@
                                 "value": "info@egemavirigging.com",
                                 "verified": true,
                                 "smtp": "SMTP 250 OK",
-                                "iys": "Tacir / Me┼şru Menfaat",
+                                "iys": "Tacir / Meşru Menfaat",
                                 "confidence": 0.89,
                                 "role_title": "Yetkili",
                                 "verification_method": "SMTP 250 OK",
-                                "legal_basis": "Tacir / Me┼şru Menfaat",
+                                "legal_basis": "Tacir / Meşru Menfaat",
                                 "is_verified": 1
                         },
                         {
@@ -1055,30 +1055,30 @@
                         },
                         {
                                 "type": "address",
-                                "value": "Dalyan Mah. Marina Yolu No:28 ├çe┼şme / ─░zmir",
+                                "value": "Dalyan Mah. Marina Yolu No:28 Çeşme / İzmir",
                                 "verified": true,
-                                "smtp": "Geocode Do─şrulanm─▒┼ş",
+                                "smtp": "Geocode Doğrulanmış",
                                 "iys": "Ticaret Sicili",
                                 "confidence": 0.94,
                                 "role_title": "Yetkili",
-                                "verification_method": "Geocode Do─şrulanm─▒┼ş",
+                                "verification_method": "Geocode Doğrulanmış",
                                 "legal_basis": "Ticaret Sicili",
                                 "is_verified": 1
                         }
                 ],
                 "evidences": [
                         {
-                                "source": "Ticaret Sicili Gazetesi (├çe┼şme TSM)",
+                                "source": "Ticaret Sicili Gazetesi (Çeşme TSM)",
                                 "cls": "A",
-                                "rule": "VKN Kesin E┼şle┼şme",
+                                "rule": "VKN Kesin Eşleşme",
                                 "hash": "63b0c44298fc1c149afbf4c8996fb418",
                                 "date": "2026-05-22",
                                 "trust": 96
                         },
                         {
-                                "source": "egemavirigging.com (─░leti┼şim Sayfas─▒)",
+                                "source": "egemavirigging.com (İletişim Sayfası)",
                                 "cls": "C",
-                                "rule": "Domain K├Âk├╝",
+                                "rule": "Domain Kökü",
                                 "hash": "22f34346648f6b96df89dda901c5111f",
                                 "date": "2026-10-18",
                                 "trust": 79
@@ -1088,33 +1088,33 @@
                         "SolidWorks",
                         "FEA Stress Analysis"
                 ],
-                "icp_reason": "Yelkenli yat ├╝reticilerine ├Âzel salma ve arma m├╝hendisli─şi sa─şlayan ni┼ş tedarik├ği."
+                "icp_reason": "Yelkenli yat üreticilerine özel salma ve arma mühendisliği sağlayan niş tedarikçi."
         }
 ];
 
       SAVED_LISTS = [
         {
                 "id": "lst-1",
-                "name": "Tuzla & Yalova S├╝peryat Tasar─▒m Ofisleri",
-                "type": "Dinamik Liste (ICP ÔëÑ 80)",
+                "name": "Tuzla & Yalova Süperyat Tasarım Ofisleri",
+                "type": "Dinamik Liste (ICP ≥ 80)",
                 "companyIds": [
                         "cmp-01",
                         "cmp-04",
                         "cmp-05",
                         "cmp-07"
                 ],
-                "updated": "12 dk ├Ânce"
+                "updated": "12 dk önce"
         },
         {
                 "id": "lst-2",
-                "name": "Fuar Kat─▒l─▒mc─▒s─▒ ─░hracat├ğ─▒ Tersaneler",
+                "name": "Fuar Katılımcısı İhracatçı Tersaneler",
                 "type": "Statik Liste",
                 "companyIds": [
                         "cmp-02",
                         "cmp-03",
                         "cmp-08"
                 ],
-                "updated": "2 g├╝n ├Ânce"
+                "updated": "2 gün önce"
         }
 ];
 
@@ -1128,51 +1128,51 @@
                 "value_amount": 45000,
                 "currency": "EUR",
                 "assigned_to": "Emin A.",
-                "proposal_scope": "CFD ve Klas Onay M├╝hendislik Lisans─▒"
+                "proposal_scope": "CFD ve Klas Onay Mühendislik Lisansı"
         },
         {
                 "id": "deal-02",
                 "company_id": "cmp-02",
                 "company_name": "Blue Horizon Yachts",
-                "title": "3. Hangar Tersane ERP & Proje Y├Ânetimi",
-                "stage": "─░leti┼şim Kuruldu",
+                "title": "3. Hangar Tersane ERP & Proje Yönetimi",
+                "stage": "İletişim Kuruldu",
                 "value_amount": 120000,
                 "currency": "EUR",
                 "assigned_to": "Emin A.",
-                "proposal_scope": "Antalya Serbest B├Âlge Tersane Otomasyonu"
+                "proposal_scope": "Antalya Serbest Bölge Tersane Otomasyonu"
         },
         {
                 "id": "deal-03",
                 "company_id": "cmp-03",
                 "company_name": "Karya Yacht Design & Gulet",
                 "title": "28m Katamaran Stabilite Hesaplama",
-                "stage": "Demo/Ke┼şif",
+                "stage": "Demo/Keşif",
                 "value_amount": 35000,
                 "currency": "EUR",
                 "assigned_to": "Emin A.",
-                "proposal_scope": "Karbon-Epoksi Kompozit Yap─▒sal Analiz"
+                "proposal_scope": "Karbon-Epoksi Kompozit Yapısal Analiz"
         },
         {
                 "id": "deal-04",
                 "company_id": "cmp-04",
                 "company_name": "Marmara Hydro-Tech Marine",
-                "title": "Klas Dan─▒┼şmanl─▒k Projesi",
+                "title": "Klas Danışmanlık Projesi",
                 "stage": "Teklif Verildi",
                 "value_amount": 58000,
                 "currency": "EUR",
                 "assigned_to": "Emin A.",
-                "proposal_scope": "Alt─▒nova Tersaneler B├Âlgesi Gemi Stabilite Mod├╝l├╝"
+                "proposal_scope": "Altınova Tersaneler Bölgesi Gemi Stabilite Modülü"
         },
         {
                 "id": "deal-05",
                 "company_id": "cmp-05",
                 "company_name": "Bosphorus Custom Yachts",
-                "title": "42m ├çelik Motoryat Donat─▒m",
-                "stage": "Kazan─▒ld─▒",
+                "title": "42m Çelik Motoryat Donatım",
+                "stage": "Kazanıldı",
                 "value_amount": 85000,
                 "currency": "EUR",
                 "assigned_to": "Emin A.",
-                "proposal_scope": "Tuzla Tersanesi Tam Donat─▒m Takip Sistemi"
+                "proposal_scope": "Tuzla Tersanesi Tam Donatım Takip Sistemi"
         }
 ];
 
@@ -1180,46 +1180,46 @@
         {
                 "id": "dq-1",
                 "similarity": 0.95,
-                "reason": "Jaro-Winkler 0.95 + Ayn─▒ ─░l├ğe (Tuzla) + Ayn─▒ NACE (71.12)",
+                "reason": "Jaro-Winkler 0.95 + Aynı İlçe (Tuzla) + Aynı NACE (71.12)",
                 "left": {
-                        "name": "AEGEAN NAVAL ARCHITECTURE VE YAT TASARIM M├£H. A.┼Ş.",
-                        "source": "A S─▒n─▒f─▒ ÔÇó Ticaret Sicili (VKN: 0081492831)",
-                        "address": "Evliya ├çelebi Mah. Tersaneler Cad. No:42 Tuzla"
+                        "name": "AEGEAN NAVAL ARCHITECTURE VE YAT TASARIM MÜH. A.Ş.",
+                        "source": "A Sınıfı • Ticaret Sicili (VKN: 0081492831)",
+                        "address": "Evliya Çelebi Mah. Tersaneler Cad. No:42 Tuzla"
                 },
                 "right": {
-                        "name": "AEGEAN NAVAL YAT TASARIM OF─░S─░",
-                        "source": "B S─▒n─▒f─▒ ÔÇó Google Places POI (VKN Eksik)",
-                        "address": "Tersaneler Caddesi No:42/B Tuzla ─░stanbul"
+                        "name": "AEGEAN NAVAL YAT TASARIM OFİSİ",
+                        "source": "B Sınıfı • Google Places POI (VKN Eksik)",
+                        "address": "Tersaneler Caddesi No:42/B Tuzla İstanbul"
                 }
         },
         {
                 "id": "dq-2",
                 "similarity": 0.93,
-                "reason": "Jaro-Winkler 0.93 + Ayn─▒ ─░l├ğe (Bodrum) + E.164 Telefon Benzerli─şi",
+                "reason": "Jaro-Winkler 0.93 + Aynı İlçe (Bodrum) + E.164 Telefon Benzerliği",
                 "left": {
-                        "name": "BODRUM KARYA YAT TASARIM VE AH┼ŞAP TEKNE SAN. LTD. ┼ŞT─░.",
-                        "source": "A S─▒n─▒f─▒ ÔÇó BODTO & Ticaret Sicili (VKN: 5240381945)",
-                        "address": "─░├ğmeler Mah. Tersaneler B├Âlgesi Sok. No:14 Bodrum"
+                        "name": "BODRUM KARYA YAT TASARIM VE AHŞAP TEKNE SAN. LTD. ŞTİ.",
+                        "source": "A Sınıfı • BODTO & Ticaret Sicili (VKN: 5240381945)",
+                        "address": "İçmeler Mah. Tersaneler Bölgesi Sok. No:14 Bodrum"
                 },
                 "right": {
-                        "name": "KARYA YACHT DESIGN BODRUM ┼ŞUBES─░",
-                        "source": "C S─▒n─▒f─▒ ÔÇó Fuar Katalo─şu (Cannes '26)",
-                        "address": "─░├ğmeler Tersaneler Mevkii No:14 Bodrum/Mu─şla"
+                        "name": "KARYA YACHT DESIGN BODRUM ŞUBESİ",
+                        "source": "C Sınıfı • Fuar Kataloğu (Cannes '26)",
+                        "address": "İçmeler Tersaneler Mevkii No:14 Bodrum/Muğla"
                 }
         },
         {
                 "id": "dq-3",
                 "similarity": 0.92,
-                "reason": "Jaro-Winkler 0.92 + Ayn─▒ ─░l (Antalya) + Domain K├Âk├╝ Benzerli─şi",
+                "reason": "Jaro-Winkler 0.92 + Aynı İl (Antalya) + Domain Kökü Benzerliği",
                 "left": {
-                        "name": "TURQUOISE & BLUE HORIZON YAT ─░N┼ŞA SAN. A.┼Ş.",
-                        "source": "A S─▒n─▒f─▒ ÔÇó Antalya Serbest B├Âlge Sicili",
-                        "address": "Antalya Serbest B├Âlgesi 4. Cad. No:18"
+                        "name": "TURQUOISE & BLUE HORIZON YAT İNŞA SAN. A.Ş.",
+                        "source": "A Sınıfı • Antalya Serbest Bölge Sicili",
+                        "address": "Antalya Serbest Bölgesi 4. Cad. No:18"
                 },
                 "right": {
                         "name": "BLUE HORIZON MARINE DESIGN STUDIO",
-                        "source": "B S─▒n─▒f─▒ ÔÇó Sekt├Ârel Dizin & Oda Portallar─▒",
-                        "address": "Konyaalt─▒ / Antalya"
+                        "source": "B Sınıfı • Sektörel Dizin & Oda Portalları",
+                        "address": "Konyaaltı / Antalya"
                 }
         }
 ];
