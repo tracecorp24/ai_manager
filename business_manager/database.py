@@ -68,6 +68,9 @@ def initialise() -> None:
         _seed_international_and_sectors(db)
         _seed_default_campaigns_and_deals(db)
         _seed_crawler_jobs(db)
+
+        # Sunucu yeniden başlatıldığında asılı kalan 'running' işleri temizle
+        db.execute("UPDATE crawler_jobs SET status = 'queued', message = 'Kuyrukta bekliyor' WHERE status = 'running'")
         db.commit()
 
 
