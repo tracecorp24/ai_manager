@@ -2,6 +2,7 @@
   "title": "NautiGraph TR — Türkiye B2B Denizcilik, Tekne & Yat Tasarımı Kimlik Grafiği & CRM",
   "ids": [
     "backend-status-badge",
+    "btn-radar-toggle",
     "btn-start-crawler",
     "btn-start-parallel",
     "btn-stop-crawler",
@@ -131,6 +132,8 @@
     "queue-filter-country",
     "queue-filter-search",
     "queue-filter-status",
+    "radar-status-badge",
+    "radar-toggle-label",
     "results-counter",
     "select-all-cb",
     "selected-count",

@@ -1278,6 +1278,24 @@
 
         <!-- 125 Master Kuyruk Görevi Tablosu & Filtreleme -->
         <div>
+          <!-- RADAR MODU (LOOP21-42): sürekli tarama anahtarı -->
+          <div class="mb-3.5 p-3 rounded-xl bg-gradient-to-r from-amber-950/60 via-navy-950 to-red-950/40 border border-amber-500/30 shadow-lg">
+            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2.5">
+              <div>
+                <div class="flex items-center gap-2">
+                  <span class="text-sm">📡</span>
+                  <span class="font-bold text-xs text-amber-300">RADAR MODU — Sürekli Tarama</span>
+                  <span class="text-[9px] font-mono px-1.5 py-0.5 rounded bg-slate-800 text-slate-400 border border-slate-600 font-bold" id="radar-status-badge">Yükleniyor…</span>
+                </div>
+                <p class="text-[10px] text-slate-400 mt-0.5">Açıksa: sunucu ayakta kaldığı sürece tarama durmaz — kuyruk boşaldıkça yeni dalga görevleri otomatik üretilir, worker'lar düşerse radar yeniden kaldırır. "Durdur" dersen radar da kapanır.</p>
+              </div>
+              <button onclick="toggleRadar()" id="btn-radar-toggle" class="px-3.5 py-1.5 rounded-lg bg-amber-500 hover:bg-amber-400 text-navy-950 font-bold text-xs transition flex items-center gap-1.5 shadow-md shadow-amber-500/20">
+                <span class="w-2 h-2 rounded-full bg-navy-950 animate-ping"></span>
+                <span id="radar-toggle-label">📡 Radar'ı Aç</span>
+              </button>
+            </div>
+          </div>
+
           <!-- 5x Eşzamanlı Paralel Motor Başlatıcı & Canlı Worker Yuvaları -->
           <div class="mb-3.5 p-3 rounded-xl bg-gradient-to-r from-cyan-950/60 via-navy-950 to-emerald-950/40 border border-cyan-500/30 shadow-lg">
             <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2.5 mb-2.5">

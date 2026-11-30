@@ -907,3 +907,57 @@
 
       showToast('SMTP ayarları kaydedildi.', 'success');
     }
+
+    // =========================================================================
+    // RADAR MODU (LOOP21-42): sürekli tarama anahtarı
+    // =========================================================================
+    async function refreshRadarBadge() {
+      const badge = document.getElementById('radar-status-badge');
+      const label = document.getElementById('radar-toggle-label');
+      if (!badge || !label) return;
+      try {
+        const res = await fetch(`${API_BASE}/api/radar/status`, { signal: AbortSignal.timeout(2000) });
+        if (!res.ok) throw new Error('radar status hata');
+        const st = await res.json();
+        const on = st.radar === 'on';
+        badge.textContent = on
+          ? `AKTİF · ${st.jobs.queued} görev kuyrukta · dalga ${st.radar_waves_so_far}`
+          : 'Kapalı';
+        badge.classList.toggle('bg-emerald-950', on);
+        badge.classList.toggle('text-emerald-400', on);
+        badge.classList.toggle('border-emerald-500/30', on);
+        label.textContent = on ? '📡 Radar Açık (Kapatmak İçin Tıkla)' : "📡 Radar'ı Aç";
+      } catch (e) {
+        badge.textContent = 'Bağlantı yok';
+      }
+    }
+
+    async function toggleRadar() {
+      const badge = document.getElementById('radar-status-badge');
+      const currentOn = badge && badge.textContent.indexOf('AKTİF') === 0;
+      try {
+        const res = await fetch(`${API_BASE}/api/radar/toggle`, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: jsonStringify({ enabled: !currentOn })
+        });
+        const data = await res.json();
+        showToast(data.message || (data.radar === 'on' ? 'Radar açıldı.' : 'Radar kapatıldı.'),
+                  data.radar === 'on' ? 'success' : 'info');
+        if (typeof loadMasterQueue === 'function') loadMasterQueue();
+      } catch (e) {
+        showToast('Radar anahtarı değiştirilemedi — sunucuya ulaşılamadı.', 'warning');
+      }
+      refreshRadarBadge();
+    }
+
+    window.addEventListener('DOMContentLoaded', () => {
+      refreshRadarBadge();
+      if (typeof openCrawlerModal === 'function') {
+        const _origOpen = openCrawlerModal;
+        openCrawlerModal = function () {
+          _origOpen();
+          refreshRadarBadge();
+        };
+      }
+    });

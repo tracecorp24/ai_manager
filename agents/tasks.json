@@ -1,6 +1,6 @@
 {
   "$comment": "NautiGraph 5-ajan loop board. Durumlar: pending|in_progress|in_review|done|rejected|blocked",
-  "updated_at": "2026-11-30 (TUR 26 — FİNAL)",
+  "updated_at": "2026-11-30 (TUR 27 — RADAR)",
   "cards": [
     {
       "id": "LOOP1-01",
@@ -738,6 +738,31 @@
       "files": [
         "business_manager/mcp_server.py",
         "business_manager/tests/test_mcp_dedup_tools.py"
+      ]
+    },
+    {
+      "id": "LOOP21-42",
+      "title": "RADAR MODU — sürekli tarama: boot oto-başlat + kuyruk refill + watchdog + UI anahtarı",
+      "owner": "CODER",
+      "created_by": "ARCHITECT",
+      "status": "done",
+      "revision_round": 1,
+      "revision_notes": "Kullanıcı hedefi: 'sunucuda hazır sistem, radar gibi sürekli tarama'. 4 katman: (1) radar_refill — kuyruk boşalınca her ülkeye yeni dalga görevi (başlık/şehir rotasyonuyla sektör değiştirir), (2) watchdog — 30 sn'de bir denetler, worker ölürse yeniden kaldırır, (3) radar_boot_start — sunucu açılışında radar_mode='on' ise taramayı kendiliğinden devralır (exception asla boot'u bloklamaz), (4) UI anahtarı + /api/radar/toggle + /api/radar/status. İnsan önceliği: 'Durdur' → radar da kapanır (en az şaşırtan davranış).**BÜYÜK BULGU:** canlı radar smoke'ı worker'ların İLK print'inde cp1254 UnicodeEncodeError ile ÖLDÜĞÜNÜ ortaya çıkardı — kuyruk modunda bu gizliydi çünkü print ana akıştaydı; radar watchdog crash-loop'u loglarda görünür kıldı. Düzeltme: import anında stdout/stderr reconfigure(errors='replace'). Düzeltme sonrası canlı: workers_alive 5/5, boot oto-devralma kanıtlandı.",
+      "acceptance_criteria": [
+        "14 radar testi + 2 encoding güvenlik testi — TAMAM",
+        "Canlı: radar on, watchdog alive, workers_alive 5/5, boot oto-devralma — TAMAM",
+        "DOM baseline bilinçli yenileme 161→164 (3 radar id) + VISUAL %0.000 — TAMAM",
+        "181/181 tam paket — TAMAM"
+      ],
+      "files": [
+        "business_manager/crawler_worker.py",
+        "business_manager/server.py",
+        "business_manager/frontend/index.html",
+        "business_manager/frontend/js/panel.features.js",
+        "business_manager/tests/test_radar_mode.py",
+        "business_manager/tests/test_stdout_encoding_safety.py",
+        "agents/baselines/dom_snapshot.json",
+        "agents/baselines/panel_full.png"
       ]
     }
   ]

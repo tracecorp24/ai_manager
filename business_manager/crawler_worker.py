@@ -23,7 +23,16 @@ from pathlib import Path
 from typing import Any, Dict, List, Optional
 from urllib.parse import parse_qs, urlparse
 
-from database import DB_PATH, ROOT, connect, initialise, row_to_dict, rows, DB_WRITE_LOCK
+from database import (
+    COUNTRIES_CONFIG,
+    DB_PATH,
+    ROOT,
+    connect,
+    initialise,
+    row_to_dict,
+    rows,
+    DB_WRITE_LOCK,
+)
 from entity_resolution import (
     JW_AUTO_THRESHOLD,
     domain_root,
@@ -35,6 +44,18 @@ from scrapling_engine import MaritimeScraplingEngine
 from crawler_core import MUSTERI_LISTESI, GEO_DATA, SOURCE_MAP, classify_source, generate_crawled_company
 from sequence_engine import compose_dispatch
 _scrapling_engine = MaritimeScraplingEngine(timeout=5)
+
+# LOOP21-42 BULGUSU: Windows konsolunda (cp1254 gibi) emoji/li Türkçe print
+# UnicodeEncodeError fırlatır ve bu, worker THREAD'İNİN İLK SATIRINDA
+# thread'i öldürür (radar smoke testinde canlıda yakalandı). Çözüm: stdout/
+# stderr'i import anında 'replace' hata stratejisine geçir — hiçbir print
+# artık thread düşüremez.
+for _stream in (sys.stdout, sys.stderr):
+    try:
+        if _stream and hasattr(_stream, "reconfigure"):
+            _stream.reconfigure(errors="replace")
+    except Exception:
+        pass
 
 
 
@@ -640,6 +661,13 @@ def stop_crawl_job():
     CRAWLER_STATE["is_parallel"] = False
     CRAWLER_STATE["status"] = "idle"
     CRAWLER_STATE["message"] = "Toplayıcı iş parçacıkları kullanıcı tarafından durduruldu."
+    # LOOP21-42: insan "Durdur" dediğinde RADAR da kapanır — en az şaşırtan
+    # davranış; radar tekrar başlatılmak istenirse panelde anahtar vardır.
+    try:
+        _set_radar_setting(False)
+    except Exception:
+        pass
+    _stop_radar_watchdog()
     for w in ACTIVE_WORKERS_STATE.values():
         if w["status"] == "crawling":
             w["status"] = "paused"
@@ -648,6 +676,191 @@ def stop_crawl_job():
         with connect() as db:
             db.execute("UPDATE crawler_jobs SET status = 'paused' WHERE id = ?", (CRAWLER_STATE["active_job_id"],))
             db.commit()
+
+
+# =============================================================================
+# RADAR MODU (LOOP21-42): SÜREKLİ TARAMA — "sunucu açık = radar açık"
+# Kuyruk asla boşalmaz: boşaldığında yeni dalga görevleri üretilir
+# (radar_refill), worker'lar ölürse watchdog yeniden ayağa kaldırır.
+# İnsan müdahalesi her zaman kazanır: "Durdur" → radar da kapanır.
+# =============================================================================
+RADAR_SETTING_KEY = "radar_mode"
+RADAR_CHECK_INTERVAL_SEC = 30
+RADAR_WAVE_TARGET = 25
+
+_radar_watchdog_thread: Optional[threading.Thread] = None
+
+
+def _set_radar_setting(enabled: bool) -> None:
+    with DB_WRITE_LOCK:
+        with connect() as db:
+            db.execute(
+                "INSERT OR REPLACE INTO system_settings (key, value) VALUES (?,?)",
+                (RADAR_SETTING_KEY, "on" if enabled else "off"),
+            )
+            db.commit()
+
+
+def is_radar_enabled() -> bool:
+    with connect() as db:
+        row = db.execute(
+            "SELECT value FROM system_settings WHERE key = ?", (RADAR_SETTING_KEY,)
+        ).fetchone()
+    return bool(row) and row[0] == "on"
+
+
+def _next_wave_number(db) -> int:
+    row = db.execute(
+        "SELECT COUNT(*) FROM crawler_jobs WHERE id LIKE 'radar-w%'"
+    ).fetchone()
+    return (row[0] // len(PARALLEL_COUNTRIES)) + 1
+
+
+def radar_refill(db) -> List[str]:
+    """Kuyruk BOŞSA her ülke hattına bir radar-dalga görevi ekler.
+
+    Dalga numarası arttıkça sektör başlığı COUNTRIES_CONFIG içinde döner —
+    böylece radar aynı ülkede zamanla farklı sektörleri tarar. Mevcut
+    (running/paused/completed) görevlere dokunmaz; yalnızca queued == 0
+    iken üretir. Dönen değer: yeni eklenen görev id'leri.
+    """
+    queued = db.execute("SELECT COUNT(*) FROM crawler_jobs WHERE status = 'queued'").fetchone()[0]
+    if queued > 0:
+        return []
+    wave = _next_wave_number(db)
+    created: List[str] = []
+    for cfg in COUNTRIES_CONFIG:
+        if cfg["country"] not in PARALLEL_COUNTRIES:
+            continue
+        job_id = f"radar-w{wave}-{cfg['country'].lower().replace('ı', 'i').replace('ü', 'u').replace('ç', 'c')}"
+        title = cfg["titles"][wave % len(cfg["titles"])]
+        city = cfg["cities"][wave % len(cfg["cities"])]
+        exists = db.execute("SELECT 1 FROM crawler_jobs WHERE id = ?", (job_id,)).fetchone()
+        if exists:
+            continue
+        db.execute(
+            """INSERT INTO crawler_jobs (
+                id, country, city, industry, sources_json, status,
+                target_count, crawled_count, new_count, message
+            ) VALUES (?,?,?,?,?,?,?,?,?,?)""",
+            (
+                job_id, cfg["country"], city, title,
+                json.dumps(cfg["sources"], ensure_ascii=False), "queued",
+                RADAR_WAVE_TARGET, 0, 0,
+                f"RADAR dalga {wave} — {city} / {title}",
+            ),
+        )
+        created.append(job_id)
+    db.commit()
+    if created:
+        print(f"[RADAR] Dalga {wave}: {len(created)} yeni görev kuyruğa eklendi.")
+    return created
+
+
+def _alive_worker_count() -> int:
+    threads = [t for t in _parallel_threads.values() if isinstance(t, threading.Thread)]
+    return sum(1 for t in threads if t.is_alive())
+
+
+def _radar_watchdog_loop() -> None:
+    print(f"[RADAR] Watchdog devrede — {RADAR_CHECK_INTERVAL_SEC} sn'de bir denetler.")
+    while True:
+        time.sleep(RADAR_CHECK_INTERVAL_SEC)
+        try:
+            if not is_radar_enabled():
+                print("[RADAR] Kapandı — watchdog sonlanıyor.")
+                return
+            with connect() as db:
+                queued = db.execute(
+                    "SELECT COUNT(*) FROM crawler_jobs WHERE status = 'queued'"
+                ).fetchone()[0]
+            if queued == 0:
+                with DB_WRITE_LOCK:
+                    with connect() as db:
+                        radar_refill(db)
+            if _alive_worker_count() == 0:
+                print("[RADAR] Worker'lar ölmüş — yeniden ayağa kaldırılıyor.")
+                start_parallel_crawler()
+        except Exception as exc:  # watchdog asla ölmemeli
+            print(f"[RADAR] Watchdog hatası (yeniden denenecek): {exc}")
+
+
+def _start_radar_watchdog() -> None:
+    global _radar_watchdog_thread
+    if _radar_watchdog_thread and _radar_watchdog_thread.is_alive():
+        return
+    _radar_watchdog_thread = threading.Thread(
+        target=_radar_watchdog_loop, name="RadarWatchdog", daemon=True
+    )
+    _radar_watchdog_thread.start()
+
+
+def _stop_radar_watchdog() -> None:
+    global _radar_watchdog_thread
+    t = _radar_watchdog_thread
+    _radar_watchdog_thread = None
+    # Watchdog döngüsü is_radar_enabled()=False görünce kendiliğinden sonlanır;
+    # burada yalnızca referans temizlenir.
+
+
+def enable_radar(delay_sec: float = 1.2) -> Dict[str, Any]:
+    """Radar modunu açar: ayar kaydedilir + worker'lar başlatılır."""
+    _set_radar_setting(True)
+    with DB_WRITE_LOCK:
+        with connect() as db:
+            created = radar_refill(db)
+    start_parallel_crawler(delay_sec=delay_sec)
+    _start_radar_watchdog()
+    return {
+        "ok": True,
+        "radar": "on",
+        "created_jobs": created,
+        "message": "RADAR MODU AKTİF — sunucu açık kaldığı sürece tarama durmaz; kuyruk boşaldıkça yeni dalga üretilir.",
+    }
+
+
+def disable_radar() -> Dict[str, Any]:
+    """Radar modunu kapatır: çalışan tarama güvenle durdurulur."""
+    stop_crawl_job()   # radar ayarını da kapatır (yukarıdaki entegrasyon)
+    return {"ok": True, "radar": "off", "message": "Radar modu kapatıldı, tarama durduruldu."}
+
+
+def radar_boot_start() -> None:
+    """Sunucu açılışında çağrılır: radar ayarı 'on' ise taramayı kendiliğinden
+    başlatır. ASLA exception fırlatmaz — boot'u bloklamaz (kuyruksuz açılış
+    her zaman güvenli yol)."""
+    try:
+        if not is_radar_enabled():
+            print("[RADAR] Kapalı — normal açılış.")
+            return
+        print("[RADAR] Ayar 'on' — sunucu açılışında tarama devralınıyor...")
+        start_parallel_crawler()
+        _start_radar_watchdog()
+        CRAWLER_STATE["message"] = "RADAR MODU: sunucu açılışında otomatik tarama devralındı."
+    except Exception as exc:
+        print(f"[RADAR] Boot başlatma hatası (normal açılışa düşüldü): {exc}")
+
+
+def get_radar_status() -> Dict[str, Any]:
+    with connect() as db:
+        counts = {r[0]: r[1] for r in db.execute(
+            "SELECT status, COUNT(*) FROM crawler_jobs GROUP BY status"
+        ).fetchall()}
+        wave_row = db.execute(
+            "SELECT COUNT(*) FROM crawler_jobs WHERE id LIKE 'radar-w%'"
+        ).fetchone()
+    return {
+        "radar": "on" if is_radar_enabled() else "off",
+        "watchdog_alive": bool(_radar_watchdog_thread and _radar_watchdog_thread.is_alive()),
+        "workers_alive": _alive_worker_count(),
+        "radar_waves_so_far": (wave_row[0] // len(PARALLEL_COUNTRIES)) if wave_row else 0,
+        "jobs": {
+            "queued": counts.get("queued", 0),
+            "running": counts.get("running", 0),
+            "paused": counts.get("paused", 0),
+            "completed": counts.get("completed", 0),
+        },
+    }
 
 
 def get_panel_analytics() -> Dict[str, Any]:

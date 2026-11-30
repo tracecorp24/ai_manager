@@ -827,3 +827,40 @@ Cloudflare Pages (46490942984) + GitHub Pages (46490942678).
 === DÃ–NGÃœ RESMEN KAPANDI â€” final sÃ¼rÃ¼m canlÄ±da ===
 Commit sayÄ±sÄ±: 26 Â· Test: 167 Â· Board: 41 done Â· 1 rejected Â· 1 blocked
 Tek aÃ§Ä±k iÅŸ: LOOP5-18 (Supabase push â€” kullanÄ±cÄ± credentials'Ä± bekliyor).
+
+---
+## TUR 27 - 2026-11-30 (LOOP21-42: RADAR MODU — sürekli tarama)
+
+**KULLANICI HEDEFİ:** "sunucuda hazır bir sistem haline gelsin, sürekli
+tarama yapacak — radar gibi."
+
+**RADAR MİMARİSİ (4 katman):**
+1. radar_refill: kuyruk boşalınca her ülke hattına yeni dalga (w1, w2...);
+   dalga numarası arttıkça sektör başlığı COUNTRIES_CONFIG içinde DÖNER —
+   radar aynı ülkede zamanla farklı sektörleri tarar. Queued>0 iken
+   DOKUNMAZ; running/paused/completed görevlere dokunmaz.
+2. Watchdog (30 sn): radar açıksa denetler — boş kuyruk → refill,
+   ölü worker → yeniden başlat; radar kapatılınca temiz çıkış.
+3. radar_boot_start: sunucu açılışında radar_mode='on' ise taramayı
+   KENDİLİĞİNDEN devralır; try/except ile boot'u asla bloklamaz.
+4. UI: crawler modalında RADAR bandı (amber) + /api/radar/toggle +
+   /api/radar/status + refreshRadarBadge (modal açılışında tazelenir).
+   İnsan önceliği: "Durdur" → radar da kapanır.
+
+**BÜYÜK BULGU (radar'ın ortaya çıkardığı gizli bug):**
+Canlı radar smoke'ında workers_alive: 0! Worker thread'leri İLK print'inde
+(cp1254 konsol + 🚀 emoji) UnicodeEncodeError ile ÖLÜYORDU. Kuyruk modunda
+görünmezdi çünkü print ana akıştaydı; radar watchdog restart-crash-loop'u
+loglara döktü. Düzeltme: crawler_worker import anında stdout/stderr
+reconfigure(errors='replace'). Düzeltme sonrası canlı: workers_alive 5/5.
+
+**CANLI RADAR KANITI:**
+- radar: on | watchdog: alive | workers_alive: 5/5 | jobs: 5 running, 14 queued
+- Boot oto-devralma: sunucu restart sonrası radar ayarı DB'den okundu,
+  tarama kendiliğinden başladı
+- web_crawl gerçek yol: Scrapling sentetik domain'leri ziyaret ediyor
+  (DNS hatası → zarif 3-retry → görev devam ediyor — dayanıklılık kanıtı)
+- DOM baseline bilinçli yenileme: 161 → 164 id (3 radar id), 0 konsol hatası
+
+**Tur 27 gate:** pytest 181 passed | drift exit 0 | İYS exit 0 (12/12) |
+backup+quick_check OK (retention aktif) | DOM 164/164 + VISUAL %0.000 | health true

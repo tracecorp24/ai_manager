@@ -29,11 +29,16 @@ from crawler_worker import (
     CRAWLER_STATE,
     ACTIVE_WORKERS_STATE,
     get_panel_analytics,
+    get_radar_status,
     start_parallel_crawler,
     start_crawl_job,
     stop_crawl_job,
     save_crawled_record,
     generate_crawled_company,
+    enable_radar,
+    disable_radar,
+    is_radar_enabled,
+    radar_boot_start,
 )
 
 HOST = "127.0.0.1"
@@ -81,6 +86,10 @@ class NautiGraphHandler(SimpleHTTPRequestHandler):
         parsed = urlparse(self.path)
         path = parsed.path
         params = parse_qs(parsed.query)
+
+        # 0.00 RADAR MODU durumu (LOOP21-42)
+        if path == "/api/radar/status":
+            return self.send_json(get_radar_status())
 
         # 0. Panel ve Toplayıcı Analitikleri
         if path == "/api/analytics/panel":
@@ -492,6 +501,12 @@ class NautiGraphHandler(SimpleHTTPRequestHandler):
             stop_crawl_job()
             return self.send_json({"ok": True, "status": "idle", "message": "Toplayıcı güvenle durduruldu."})
 
+        # 0.2 RADAR MODU (LOOP21-42): sürekli tarama anahtarı
+        if path == "/api/radar/toggle":
+            if data.get("enabled"):
+                return self.send_json(enable_radar(delay_sec=float(data.get("delay_sec", 1.2))))
+            return self.send_json(disable_radar())
+
         # 1. Yeni Şirket Ekleme / Güncelleme
         if path == "/api/companies":
             vkn = data.get("vkn", "").strip()
@@ -707,6 +722,9 @@ class NautiGraphHandler(SimpleHTTPRequestHandler):
 def run_server():
     """Eski app.main() gövdesi: sunucuyu başlatır (LOOP2-08)."""
     initialise()
+    # LOOP21-42 RADAR: radar_mode='on' ise sunucu açılışında tarama
+    # KENDİLİĞİNDEN başlar — "sunucu açık = radar açık".
+    radar_boot_start()
     httpd = ThreadingHTTPServer((HOST, PORT), NautiGraphHandler)
     print("\n=======================================================")
     print("  NAUTIGRAPH TR -- B2B DENIZCILIK, TEKNE & YAT PLATFORMU")
