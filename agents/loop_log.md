@@ -864,3 +864,9 @@ reconfigure(errors='replace'). Düzeltme sonrası canlı: workers_alive 5/5.
 
 **Tur 27 gate:** pytest 181 passed | drift exit 0 | İYS exit 0 (12/12) |
 backup+quick_check OK (retention aktif) | DOM 164/164 + VISUAL %0.000 | health true
+
+---
+
+**TUR 27 CI kapanisi:** run 46494808269 (commit 1eb7699) -> success,
+deploy-gate 'Release gate passed' (16. ardÃ½ÂºÃ½k yeÂºil koÂºum). RADAR MODU
+hem canlÄ± sunucuda hem CI'da kanÃ½tlandÃ½ â€” dÃ¶ngÃ¼ radar modunda sÃ¼rÃ¼yor.
