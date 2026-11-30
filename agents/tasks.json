@@ -1,6 +1,6 @@
 {
   "$comment": "NautiGraph 5-ajan loop board. Durumlar: pending|in_progress|in_review|done|rejected|blocked",
-  "updated_at": "2026-11-30 (TUR 16)",
+  "updated_at": "2026-11-30 (TUR 17)",
   "cards": [
     {
       "id": "LOOP1-01",
@@ -543,6 +543,23 @@
         "business_manager/crm_api.py",
         "business_manager/tests/test_crm_api.py",
         "tools/check_iys_compliance.py"
+      ]
+    },
+    {
+      "id": "LOOP11-31",
+      "title": "CRM kanban aşama değişim akışının Playwright kapsamı (gerçek PATCH döngüsü)",
+      "owner": "TESTER",
+      "created_by": "ARCHITECT",
+      "status": "done",
+      "revision_round": 1,
+      "revision_notes": "ÖNCE MEKANİK ANALİZ: kanban HTML5 drag-drop DEĞİL — her kartta <select onchange='updateDealStage()'>; PATCH /api/crm/deals/{id} → refetch → rerender. TESTER revizyon: 'İletişim Kuruldu' id'si BOŞLUK içeriyor → CSS seçici bozuk (37s timeout) → DOM API + change event ile düzeltildi (kullanıcı-vari event akışı korundu).",
+      "acceptance_criteria": [
+        "Sütun sayıları + seed kartları render (col-count-Yeni>=1) — TAMAM",
+        "Select değişimi → gerçek PATCH → kart sütun değişir (Yeni−1 / İletişim+1) — TAMAM",
+        "Geri taşıma (İletişim→Yeni) aynı akışla — TAMAM (21/21 frontend testi)"
+      ],
+      "files": [
+        "business_manager/tests/test_frontend_panel.py"
       ]
     }
   ]

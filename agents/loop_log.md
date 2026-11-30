@@ -554,3 +554,23 @@ gelecekte panel/admin uzerinden eklenecek hatali sablonlara karsi.
 
 **Tur 16 gate:** pytest 121 passed | drift exit 0 | IYS exit 0 (12/12) |
 backup+quick_check OK | DOM 161/161 + VISUAL %0.000 | health true
+
+
+---
+
+## TUR 16 CI KAPANIS + TUR 17 (LOOP11-31 kanban akislari)
+
+**TUR 16 CI:** run 46485372030 -> success, deploy-gate 'Release gate passed'.
+BES ardıslık gercek CI yesili. (node 20 annotation yok — LOOP8-26 kalici)
+
+**TESTER - LOOP11-31 (kanban):**
+- Once mekanik analizi: HTML5 drag-drop YOK — select onchange + PATCH akisi
+- 3 test: sutun render/seed sayisi; select degisimi -> GERCEK PATCH ->
+  kart sutun degisir (Yeni-1, Iletisim Kuruldu+1); geri tasima
+- Bulgu: 'Iletisim Kuruldu' id bosluklu -> CSS secici kirilir (timeout) ->
+  DOM API + change event ile cozuldu; id boslugunun kendisi potansiyel
+  teknik borc (Loop11-32 aday notu)
+- 21/21 frontend testi yesil
+
+**Tur 17 gate:** pytest 124 passed | drift exit 0 | IYS exit 0 (12/12) |
+backup+quick_check OK | DOM 161/161 + VISUAL %0.000 | health true
