@@ -217,3 +217,32 @@ Ayrica node --check js/panel.js OK.
 **Ders (loop modeli):** 5 tur boyunca "app.js canli panel" varsayimiyla calistik;
 gercek tarayicida snapshot almaya calismak varsayimi cokertti. **DOM snapshot
 regresyon araci olmadan frontend refactor'una baslamamak** artik ekip kurali.
+
+---
+
+## TUR 7 - 2026-11-30 (LOOP3-11 adim 2: seed katmani tasindi)
+
+**ARCHITECT/TESTER - yapi analizi (AST-free brace-depth tracer):**
+panel.js'in top-level anatomisi cözüldü:
+- 1-16: global state (COMPANIES, SAVED_LISTS, ...)
+- 17-29: DOMContentLoaded listener (KISA - 3 cagri)
+- 31-59: loadAllData() (veri orkestrasyonu)
+- 61-1281: loadLocalSeedFallback() - TEK 1221 satirlik seed/demo veri deporu
+- 1283-2964: feature fonksiyonlari (temiz sinirli, sectilere ayrilmis)
+
+**CODER - adim 2:**
+- loadLocalSeedFallback() byte-birebir frontend/js/panel.seed.js'e tasindi (hash: E12D0D7F5E9FD78F)
+- panel.js: 2964 -> 1743 satir
+- index.html yukleme sirasi: js/panel.seed.js -> js/panel.js (dependency yonu temiz)
+- panel.js'de yalnizca CAGRI noktasi kaldi (runtime global resolution - dogru)
+
+**TESTER - gercek tarayici dogrulamasi:**
+
+    python tools/dom_snapshot.py
+    -> [SNAPSHOT OK] id: 161 (baseline 161) | konsol hatasi: 0
+
+node --check: panel.js OK, panel.seed.js OK. 84 test yesil.
+
+**OPS:** CI'a node --check panel.seed.js eklendi.
+
+**Tur 7 gate:** pytest 84 OK | drift exit 0 | IYS exit 0 | backup+quick_check OK | health true | DOM 161/161

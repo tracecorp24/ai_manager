@@ -215,12 +215,14 @@
         "Blok içeriği byte-birebir taşınır (hash doğrulaması) — ADIM 1 TAMAM",
         "Script yükleme sırası ve yürütme konumu korunur (body sonu) — TAMAM",
         "DOM snapshot karşılaştırması birebir — TAMAM (161/161 id, 0 hata)",
-        "Sonraki adım: panel.js'in kendi içinde mantıksal modüllere bölünmesi (server API, render, event handlers)"
+        "Sonraki adım: panel.js'in kendi içinde mantıksal modüllere bölünmesi (server API, render, event handlers)",
+        "ADIM 2 TAMAM: seed katmani js/panel.seed.js'e tasindi, DOM snapshot birebir"
       ],
       "files": [
         "business_manager/frontend/index.html",
         "business_manager/frontend/js/panel.js"
-      ]
+      ],
+      "revision_notes": " || TUR 7 adim 2: loadLocalSeedFallback() (1221 satir seed/demo veri deposu) byte-birebir js/panel.seed.js'e tasindi (panel.js 2964 -> 1743 satir). index.html yukleme sirasi: seed.js -> panel.js. DOM snapshot 161/161 + 0 hata. Kalan: kalan 1743 satirin mantiksal modullere bolunmesi."
     }
   ]
 }

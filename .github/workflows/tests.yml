@@ -38,6 +38,7 @@ jobs:
         run: |
           node --check frontend/app.js
           node --check frontend/js/panel.js
+          node --check frontend/js/panel.seed.js
 
       - name: app.js symbol inventory regression (LOOP3-10 güvenlik ağı)
         run: python ../tools/appjs_symbol_inventory.py
