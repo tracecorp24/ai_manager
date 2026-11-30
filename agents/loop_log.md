@@ -246,3 +246,41 @@ node --check: panel.js OK, panel.seed.js OK. 84 test yesil.
 **OPS:** CI'a node --check panel.seed.js eklendi.
 
 **Tur 7 gate:** pytest 84 OK | drift exit 0 | IYS exit 0 | backup+quick_check OK | health true | DOM 161/161
+
+---
+
+## TUR 8 - 2026-11-30 (LOOP3-11 adim 3: frontend split TAMAM)
+
+**ARCHITECT/TESTER - guvenlik analizi:**
+panel.js (1743 satir, TUR 7 sonrasi) brace-depth tracer ile yeniden tarandi:
+- Tek anlik ifade satir 19 (DOMContentLoaded) - cekirdekte kaliyor
+- Dashboard/crawler bolumlerindeki top-level let'ler (PANEL_ANALYTICS_DATA,
+  CRAWLER_STATUS_DATA, crawlerPollingTimer, prevCrawlerCount, fallbackSeconds,
+  ALL_QUEUE_JOBS, COUNTRY_FLAGS) yalnizca kendi bolumunde
+- Sinirlar: features 61-952 | dashboard 953-1349 | crawler 1350-1743
+
+**CODER - adim 3:**
+- panel.js  -> 60 satir cekirdek (state + boot + loadAllData)
+- panel.features.js  (892 satir) hash 0627FB178E904823
+- panel.dashboard.js (397 satir) hash C7396A0946090313
+- panel.crawler.js   (394 satir) hash AF74F2463C94BB40
+- Tum dilimler byte-birebir (Compare-Object -SyncWindow 0: True x3)
+- index.html yukleme sirasi: seed -> core -> features -> dashboard -> crawler
+
+**TESTER - dogrulama zinciri:**
+- node --check x4: hepsi OK
+- BIRLESIK syntax kontrolu (core+features+dashboard+crawler tek dosyada):
+  cross-file let cakismasi da taranir -> OK
+- GERCEK TARAYICI: python tools/dom_snapshot.py ->
+  [SNAPSHOT OK] id: 161 (baseline 161) | konsol hatasi: 0
+- 84 test yesil
+
+**OPS:** CI'a 3 yeni node --check satiri eklendi (toplam 6 dosya).
+
+**Tur 8 gate:** pytest 84 OK | drift exit 0 | IYS exit 0 | backup+quick_check OK | health true | DOM 161/161
+
+**LOOP3-11 kapanis ozeti (TUR 6-8):**
+- index.html: 4439 -> 1474 satir (markup + 5 script tag)
+- panel.js zinciri: seed(1226) + core(60) + features(892) + dashboard(397) + crawler(394)
+- Her adim: byte-birebir tasima + hash kilidi + gercek tarayici DOM snapshot kaniti
+- app.js (3580 satir hayalet dosya) @deprecated
