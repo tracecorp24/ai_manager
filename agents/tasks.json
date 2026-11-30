@@ -1,6 +1,6 @@
 {
   "$comment": "NautiGraph 5-ajan loop board. Durumlar: pending|in_progress|in_review|done|rejected|blocked",
-  "updated_at": "2026-11-30 (TUR 15)",
+  "updated_at": "2026-11-30 (TUR 16)",
   "cards": [
     {
       "id": "LOOP1-01",
@@ -521,6 +521,28 @@
       ],
       "files": [
         "business_manager/tests/test_crm_api.py"
+      ]
+    },
+    {
+      "id": "LOOP10-30",
+      "title": "Kalan {{placeholder}} guard'ı — ham şablon değişkeni sızması gönderim engeli",
+      "owner": "CODER",
+      "created_by": "REVIEWER",
+      "status": "done",
+      "revision_round": 1,
+      "revision_notes": "ÖNCE KÖK ANALİZ: tüm gerçek seed şablonları mevcut replacements ile tarandı (scan_leak: 3/3 temiz) — production sızıntısı YOK, {{yetkili_ad}} varsayımı yanlış çıktı (L133'te sağlanıyor). Guard preventif: panel/admin üzerinden eklenecek hatalı şablonlara karşı. TESTER 1. revizyon: test 'result[results]' varsayımı yanlıştı → dispatch çıktısına uygun düzeltildi. skipped_placeholder_leak alanı dispatch cevabına eklendi.",
+      "acceptance_criteria": [
+        "sequence_engine.TemplatePlaceholderLeak: footer'dan ÖNCE kontrol — TAMAM",
+        "crm_api: leak'li firma ATLANIR, log YAZILMAZ (skipped_placeholder_leak raporu) — TAMAM",
+        "4 test: raise + happy-path (footer korunur) + dispatch atlama + temiz akış — TAMAM",
+        "İYS statik gate 12 kurala çıktı — TAMAM (exit 0)",
+        "Tüm gerçek seed şablonları leak-taramadan temiz (3/3) — TAMAM"
+      ],
+      "files": [
+        "business_manager/sequence_engine.py",
+        "business_manager/crm_api.py",
+        "business_manager/tests/test_crm_api.py",
+        "tools/check_iys_compliance.py"
       ]
     }
   ]

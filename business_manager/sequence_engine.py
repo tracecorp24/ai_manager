@@ -6,10 +6,21 @@ KVKK/İYS/ROKS hukuki footer üretimi. DB'ye ve ağa bağımlı değildir.
 
 REVIEWER kuralı: İYS/ROKS ret linki (opt-out) OLMAYAN bir sequence gövdesi
 onaylanamaz — build_legal_footer her gönderim gövdesine zorunlu eklenir.
+
+LOOP10-30 kuralı: render sonrası gövdede kalan {{placeholder}} = sızıntı.
+Ham şablon değişkeni içeren bir e-posta gönderilemez — TemplatePlaceholderLeak
+yükseltilir (crm_api bunu HTTP 500/422'ye çevirir, gönderim yazılmaz).
 """
 from __future__ import annotations
 
+import re
 from typing import Any, Dict, Optional
+
+PLACEHOLDER_RE = re.compile(r"\{\{[^{}]*\}\}")
+
+
+class TemplatePlaceholderLeak(Exception):
+    """Render sonrası gövdede ham {{placeholder}} kaldı — gönderim YASAK."""
 
 
 def render_template(subject: str, body: str, replacements: Dict[str, str]) -> tuple:
@@ -58,6 +69,16 @@ def compose_dispatch(
     """
     cid = company_id or company.get("id", "")
     subject, body = render_template(subject_template, body_template, replacements)
+
+    # LOOP10-30: ham şablon değişkeni sızıntısı kontrolü — footer'DAN ÖNCE
+    leftover = PLACEHOLDER_RE.search(subject) or PLACEHOLDER_RE.search(body)
+    if leftover:
+        leaked = sorted(set(PLACEHOLDER_RE.findall(subject + body)))
+        raise TemplatePlaceholderLeak(
+            f"Şablon değişkeni sızıntısı: {leaked} — bu değişkenler replacements'ta "
+            f"tanımlı değil. Gönderim reddedildi (cid={cid})."
+        )
+
     link = build_opt_out_link(host, port, contact_value, cid)
     full_body = body + build_legal_footer(company.get("legal_name", ""), link)
     return {"subject": subject, "body": full_body, "opt_out_link": link}

@@ -85,6 +85,60 @@ class TestDispatchCampaignSequence:
             crm_api.dispatch_campaign_sequence(seeded_campaign, "camp-1", None, [], False, "127.0.0.1", 8765)
 
 
+class TestPlaceholderLeakGuard:
+    """LOOP10-30: render sonrası ham {{placeholder}} kalan şablon GÖNDERİLEMEZ."""
+
+    def test_missing_variable_raises_leak(self):
+        from sequence_engine import TemplatePlaceholderLeak, compose_dispatch
+        company = {"id": "cmp-x", "legal_name": "Test A.Ş."}
+        with pytest.raises(TemplatePlaceholderLeak) as exc_info:
+            compose_dispatch(
+                "Merhaba {{yetkili_ad}}",
+                "{{firma_adi}} için {{bilinmeyen_alan}} fırsatı",
+                company, "info@x.com", {"{{firma_adi}}": "Test"}, "127.0.0.1", 8765,
+            )
+        assert "bilinmeyen_alan" in str(exc_info.value)
+
+    def test_happy_path_has_no_placeholders(self):
+        from sequence_engine import compose_dispatch
+        out = compose_dispatch(
+            "Merhaba {{firma_adi}}",
+            "{{sehir}} için teklif",
+            {"id": "cmp-x", "legal_name": "Test A.Ş."},
+            "info@x.com", {"{{firma_adi}}": "Test", "{{sehir}}": "İzmir"},
+            "127.0.0.1", 8765,
+        )
+        assert "{{" not in out["body"] and "{{" not in out["subject"]
+        # footer yine zorunlu (İYS kuralı korunsun)
+        assert "/api/email-logs/opt-out?email=" in out["body"]
+
+    def test_dispatch_skips_leaky_company_without_log(self, seeded_campaign):
+        db = seeded_campaign
+        # cmp-1'in şablonunu kasıtlı olarak boz (bilinmeyen değişken)
+        db.execute(
+            "UPDATE sequence_steps SET body_template = '{{firma_adi}} - {{kirli_alan}}' "
+            "WHERE id = 'step-1'"
+        )
+        db.commit()
+        result = crm_api.dispatch_campaign_sequence(
+            db, "camp-1", None, ["cmp-1"], False, "127.0.0.1", 8765
+        )
+        assert result["sent_count"] == 0
+        assert len(result["skipped_placeholder_leak"]) == 1
+        assert "kirli_alan" in result["skipped_placeholder_leak"][0]["reason"]
+        # KRİTİK: sızan içerik log'a YAZILMAMIŞ olmalı
+        logs = db.execute("SELECT COUNT(*) AS n FROM email_logs").fetchone()["n"]
+        assert logs == 0
+
+    def test_clean_template_still_dispatches(self, seeded_campaign):
+        db = seeded_campaign
+        result = crm_api.dispatch_campaign_sequence(
+            db, "camp-1", None, ["cmp-1"], False, "127.0.0.1", 8765
+        )
+        assert result["sent_count"] == 1
+        assert result["skipped_placeholder_leak"] == []
+
+
 class TestIysFooterInvariant:
     """LOOP9-29: İYS/ROKS invariant — email_logs'a yazılan HER gövde ret linki
     ve hukuki footer taşımak ZORUNDA (kod seviyesinde delil)."""

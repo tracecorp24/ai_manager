@@ -34,6 +34,8 @@ CHECKS: List[Tuple[str, Path, str]] = [
     ("R2 İYS: onay kutusu UI'da mevcut", BM / "frontend" / "index.html", r"modal-comp-consent"),
     ("R2 İYS: opt_out yalnızca domain fonksiyonundan", BM / "crm_api.py", r"def record_iys_optout"),
     ("R2 İYS: İYS ret POST ucu handler'da", BM / "server.py", r"/api/contacts/opt-out"),
+    ("R2 İYS: placeholder sızıntı guard'ı", BM / "sequence_engine.py", r"TemplatePlaceholderLeak"),
+    ("R2 İYS: dispatch leak'i atlıyor", BM / "crm_api.py", r"skipped_placeholder_leak"),
 ]
 
 

@@ -20,7 +20,7 @@ from email.mime.text import MIMEText
 from http import HTTPStatus
 from typing import Any, Dict, List, Optional
 
-from sequence_engine import compose_dispatch
+from sequence_engine import TemplatePlaceholderLeak, compose_dispatch
 
 
 class CrmApiError(Exception):
@@ -98,6 +98,7 @@ def dispatch_campaign_sequence(
     smtp_mode = settings.get("smtp_mode", "sandbox")
 
     dispatched: List[Dict[str, Any]] = []
+    skipped: List[Dict[str, Any]] = []
     for cid in company_ids:
         comp = db.execute("SELECT * FROM companies WHERE id = ?", (cid,)).fetchone()
         if not comp:
@@ -134,10 +135,16 @@ def dispatch_campaign_sequence(
             "{{vkn}}": comp["vkn"] or ""
         }
 
-        composed = compose_dispatch(
-            step["subject_template"], step["body_template"],
-            dict(comp), contact["value"], replacements, host, port, cid
-        )
+        # LOOP10-30: ham şablon değişkeni sızıntısı → firma bu turda ATLANIR,
+        # log yazılmaz (leak'li içerik veritabanına bile giremez)
+        try:
+            composed = compose_dispatch(
+                step["subject_template"], step["body_template"],
+                dict(comp), contact["value"], replacements, host, port, cid
+            )
+        except TemplatePlaceholderLeak as leak:
+            skipped.append({"company": comp["short_name"], "reason": str(leak)})
+            continue
         subject = composed["subject"]
         full_body = composed["body"]
 
@@ -193,7 +200,8 @@ def dispatch_campaign_sequence(
         "ok": True,
         "sent_count": len(dispatched),
         "step_title": step["title"],
-        "dispatched": dispatched
+        "dispatched": dispatched,
+        "skipped_placeholder_leak": skipped
     }
 
 

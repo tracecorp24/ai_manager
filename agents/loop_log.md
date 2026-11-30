@@ -527,3 +527,30 @@ backup+quick_check OK | DOM 161/161 + VISUAL %0.000 | health true
 deploy-gate 'Release gate passed'. Dort ardısik gercek CI kosumu yesil
 (46482267876, 46483274829, 46483941472, 46484839654). Gorsel regresyon
 baseline'i repoya girdi; sonraki kosumlarda piksel farki gate'in parcasi.
+
+
+---
+
+## TUR 16 - 2026-11-30 (LOOP10-30: placeholder sizinti guard'i)
+
+**TESTER - kok analiz once (yanlis varsayimi yakalayan tur):**
+'Hipotez: {{yetkili_ad}} siziyor' -> tum gercek seed sablonlari gercek
+replacements ile tarandi: 3/3 TEMIZ, yetkili_ad zaten crm_api L133'te
+saglaniyor. Production sizintisi YOK — guard PREVENTIF deger kazandi:
+gelecekte panel/admin uzerinden eklenecek hatali sablonlara karsi.
+
+**CODER:**
+- sequence_engine.TemplatePlaceholderLeak + PLACEHOLDER_RE — compose_dispatch
+  footer'dan ONCE kontrol; kalan değişkenler raporlu exception
+- crm_api.dispatch_campaign_sequence: leak'li firma ATLANIR, email_logs'a
+  HICBIR SEY yazilmaz; cevapta 'skipped_placeholder_leak' denetim raporu
+- İYS statik gate 12 kurala çıktı
+
+**TESTER (4 test):**
+- eksik değişken -> TemplatePlaceholderLeak (raporda 'bilinmeyen_alan' var)
+- happy-path: çıktıda '{{' yok + İYS footer yine zorunlu
+- dispatch: leak'li firma atlandı + email_logs satır sayısı 0 (KRİTİK iddia)
+- temiz şablon normal akış + skipped boş
+
+**Tur 16 gate:** pytest 121 passed | drift exit 0 | IYS exit 0 (12/12) |
+backup+quick_check OK | DOM 161/161 + VISUAL %0.000 | health true
